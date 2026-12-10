@@ -1,0 +1,61 @@
+@model Ngo
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">@Model.Name</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-brand btn-sm" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+        <a class="btn btn-outline-brand btn-sm" asp-action="Index">Back to NGOs</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="panel h-100">
+            <div class="panel-head"><h2 class="h5 mb-0">Organisation</h2></div>
+            <div class="panel-body">
+                <p class="small">@Model.Description</p>
+                <dl class="row small mb-0">
+                    <dt class="col-4">Status</dt><dd class="col-8"><span class="pill">@(Model.IsActive ? "Active" : "Inactive")</span></dd>
+                    <dt class="col-4">Email</dt><dd class="col-8">@(Model.Email ?? "—")</dd>
+                    <dt class="col-4">Phone</dt><dd class="col-8">@(Model.Phone ?? "—")</dd>
+                    <dt class="col-4">Address</dt><dd class="col-8">@(Model.Address ?? "—")</dd>
+                    <dt class="col-4">Website</dt>
+                    <dd class="col-8">
+                        @if (!string.IsNullOrEmpty(Model.WebsiteUrl))
+                        {
+                            <a href="@Model.WebsiteUrl" target="_blank" rel="noopener noreferrer">@Model.WebsiteUrl</a>
+                        }
+                        else
+                        {
+                            <span>—</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="panel h-100">
+            <div class="panel-head"><h2 class="h5 mb-0">Programmes (@Model.Programmes.Count)</h2></div>
+            <div class="panel-body small">
+                @if (!Model.Programmes.Any())
+                {
+                    <p class="text-muted mb-0">No programmes are assigned to this organisation.</p>
+                }
+                else
+                {
+                    foreach (var programme in Model.Programmes.OrderBy(p => p.StartDate))
+                    {
+                        <div class="d-flex justify-content-between gap-2 mb-2">
+                            <a asp-controller="Programmes" asp-action="Details" asp-route-id="@programme.Id">@programme.Title</a>
+                            <span class="pill">@programme.Status</span>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,71 @@
+@model Donation
+@{
+    ViewData["Title"] = "Donation details";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Donation @Model.Reference</h1>
+    <a class="btn btn-outline-brand btn-sm" asp-action="Index">Back to donations</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="receipt-box">
+            <dl class="row small mb-0">
+                <dt class="col-4">Status</dt><dd class="col-8"><span class="pill">@Model.Status</span></dd>
+                <dt class="col-4">Amount</dt><dd class="col-8">$@Model.Amount.ToString("N2")</dd>
+                <dt class="col-4">Cause</dt><dd class="col-8">@Model.Cause.Title (@Model.Cause.Category)</dd>
+                <dt class="col-4">Donor</dt><dd class="col-8">@Model.DonorName</dd>
+                <dt class="col-4">Email</dt><dd class="col-8">@Model.DonorEmail</dd>
+                <dt class="col-4">Member account</dt><dd class="col-8">@(Model.User?.FullName ?? "Guest donation")</dd>
+                <dt class="col-4">Anonymous</dt><dd class="col-8">@(Model.IsAnonymous ? "Yes" : "No")</dd>
+                <dt class="col-4">Created</dt><dd class="col-8">@Model.CreatedAt.ToLocalTime().ToString("f")</dd>
+                <dt class="col-4">Last updated</dt><dd class="col-8">@(Model.UpdatedAt?.ToLocalTime().ToString("f") ?? "—")</dd>
+                @if (Model.Transaction is not null)
+                {
+                    <dt class="col-4">Gateway reference</dt><dd class="col-8">@Model.Transaction.ProviderReference</dd>
+                    <dt class="col-4">Payment method</dt><dd class="col-8">@Model.Transaction.PaymentMethod</dd>
+                    <dt class="col-4">Processed</dt><dd class="col-8">@Model.Transaction.ProcessedAt.ToLocalTime().ToString("f")</dd>
+                    @if (!string.IsNullOrEmpty(Model.Transaction.FailureReason))
+                    {
+                        <dt class="col-4">Failure reason</dt><dd class="col-8">@Model.Transaction.FailureReason</dd>
+                    }
+                }
+                @if (!string.IsNullOrEmpty(Model.Message))
+                {
+                    <dt class="col-4">Donor message</dt><dd class="col-8">@Model.Message</dd>
+                }
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel">
+            <div class="panel-head"><h2 class="h5 mb-0">Actions</h2></div>
+            <div class="panel-body">
+                @if (Model.Status == DonationStatuses.Succeeded)
+                {
+                    <p class="small text-muted">Refunding this donation reduces the amount raised on the cause. The record is kept for audit.</p>
+                    <form asp-action="MarkRefunded" asp-route-id="@Model.Id" method="post" data-confirm="Mark this donation as refunded? This reduces the cause total.">
+                        <button class="btn btn-outline-brand w-100" type="submit">Mark as refunded</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="small text-muted mb-0">Only successful donations can be marked as refunded. Current status: <strong>@Model.Status</strong>.</p>
+                }
+            </div>
+        </div>
+        <div class="panel mt-3">
+            <div class="panel-body small">
+                <div class="text-muted">Cause progress</div>
+                <div class="progress-meta">
+                    <span>$@Model.Cause.RaisedAmount.ToString("N0") raised</span>
+                    <span>@Model.Cause.ProgressPercent%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" data-progress="@Model.Cause.ProgressPercent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

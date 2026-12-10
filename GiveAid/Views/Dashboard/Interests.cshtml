@@ -1,0 +1,57 @@
+@model List<ProgrammeInterest>
+@{
+    ViewData["Title"] = "My programme interests";
+}
+
+<section class="section">
+    <div class="container">
+        <span class="eyebrow">Member area</span>
+        <h1>My programme interests</h1>
+        <partial name="_DashboardNav" />
+
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <i class="bi bi-people"></i>
+                <h2 class="h5">You have not registered interest yet</h2>
+                <p>Browse our programmes and tell the team how you would like to help.</p>
+                <a class="btn btn-brand" asp-controller="Programmes" asp-action="Index">Browse programmes</a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var interest in Model)
+                {
+                    <div class="col-md-6">
+                        <div class="panel h-100">
+                            <div class="panel-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge-soft">@interest.Programme.Category.Name</span>
+                                    <span class="pill">@interest.Status</span>
+                                </div>
+                                <h2 class="h5"><a asp-controller="Programmes" asp-action="Details" asp-route-id="@interest.ProgrammeId">@interest.Programme.Title</a></h2>
+                                <p class="small text-muted mb-2">
+                                    <i class="bi bi-geo-alt me-1"></i>@interest.Programme.Location ·
+                                    delivered by @(interest.Programme.Ngo?.Name ?? "Give-AID")
+                                </p>
+                                @if (!string.IsNullOrEmpty(interest.Message))
+                                {
+                                    <p class="small mb-2"><strong>Your message:</strong> @interest.Message</p>
+                                }
+                                <p class="small text-muted mb-3">Registered @interest.CreatedAt.ToLocalTime().ToString("d MMM yyyy")</p>
+
+                                @if (interest.Status != InterestStatuses.Cancelled)
+                                {
+                                    <form asp-action="CancelInterest" asp-route-id="@interest.Id" method="post" data-confirm="Cancel this interest registration?">
+                                        <button class="btn btn-outline-brand btn-sm" type="submit">Cancel registration</button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

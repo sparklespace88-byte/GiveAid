@@ -1,0 +1,79 @@
+@model Ngo
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<section class="section">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Partner NGOs</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+            </ol>
+        </nav>
+
+        <div class="row g-5">
+            <div class="col-lg-8">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    @if (!string.IsNullOrEmpty(Model.LogoPath))
+                    {
+                        <img src="@Model.LogoPath" alt="@Model.Name logo" class="partner-logo" style="width:72px;height:72px" />
+                    }
+                    else
+                    {
+                        <span class="icon-tile"><i class="bi bi-building"></i></span>
+                    }
+                    <h1 class="mb-0">@Model.Name</h1>
+                </div>
+                <p class="lead">@Model.Description</p>
+
+                <h2 class="h5 mt-4">Programmes delivered by this organisation</h2>
+                @if (Model.Programmes.Any())
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var programme in Model.Programmes.OrderBy(p => p.StartDate))
+                        {
+                            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                               asp-controller="Programmes" asp-action="Details" asp-route-id="@programme.Id">
+                                <span>
+                                    <strong>@programme.Title</strong>
+                                    <span class="d-block small text-muted">@programme.Location · @programme.StartDate.ToString("MMM yyyy")</span>
+                                </span>
+                                <span class="pill">@programme.Status</span>
+                            </a>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">This organisation has no programmes listed at the moment.</p>
+                }
+            </div>
+            <div class="col-lg-4">
+                <div class="panel">
+                    <div class="panel-head"><h2 class="h5 mb-0">Contact details</h2></div>
+                    <div class="panel-body small">
+                        @if (!string.IsNullOrEmpty(Model.Email))
+                        {
+                            <p class="mb-2"><i class="bi bi-envelope me-2"></i><a href="mailto:@Model.Email">@Model.Email</a></p>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.Phone))
+                        {
+                            <p class="mb-2"><i class="bi bi-telephone me-2"></i>@Model.Phone</p>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.Address))
+                        {
+                            <p class="mb-2"><i class="bi bi-geo-alt me-2"></i>@Model.Address</p>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.WebsiteUrl))
+                        {
+                            <p class="mb-0"><i class="bi bi-globe me-2"></i><a href="@Model.WebsiteUrl" target="_blank" rel="noopener noreferrer">Visit website</a></p>
+                        }
+                    </div>
+                </div>
+                <a class="btn btn-brand w-100 mt-3" asp-controller="Programmes" asp-action="Index">Browse all programmes</a>
+            </div>
+        </div>
+    </div>
+</section>

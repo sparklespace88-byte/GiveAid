@@ -1,0 +1,72 @@
+@model List<Invitation>
+@{
+    ViewData["Title"] = "My invitations";
+}
+
+<section class="section">
+    <div class="container">
+        <span class="eyebrow">Member area</span>
+        <h1>My invitations</h1>
+        <partial name="_DashboardNav" />
+
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <i class="bi bi-envelope-open"></i>
+                <h2 class="h5">No invitations right now</h2>
+                <p>Invitations to events and community gatherings will appear here.</p>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var invitation in Model)
+                {
+                    <div class="col-md-6">
+                        <div class="panel h-100">
+                            <div class="panel-body">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <h2 class="h5 mb-0">@invitation.Title</h2>
+                                    <span class="pill">@invitation.Status</span>
+                                </div>
+                                <p class="small text-muted mb-2">
+                                    <i class="bi bi-calendar-event me-1"></i>@invitation.EventDate.ToLocalTime().ToString("dddd d MMMM yyyy, HH:mm")
+                                </p>
+                                @if (!string.IsNullOrEmpty(invitation.Location))
+                                {
+                                    <p class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i>@invitation.Location</p>
+                                }
+                                <p class="small">@invitation.Description</p>
+
+                                @if (invitation.UserId is null)
+                                {
+                                    <p class="small text-muted mb-0"><i class="bi bi-broadcast me-1"></i>This invitation was sent to all members. Responding creates your personal copy.</p>
+                                }
+                                else if (invitation.Status == InvitationStatuses.Pending)
+                                {
+                                    <div class="d-flex gap-2">
+                                        <form asp-action="RespondToInvitation" asp-route-id="@invitation.Id" method="post">
+                                            <input type="hidden" name="response" value="accept" />
+                                            <button class="btn btn-brand btn-sm" type="submit">Accept</button>
+                                        </form>
+                                        <form asp-action="RespondToInvitation" asp-route-id="@invitation.Id" method="post">
+                                            <input type="hidden" name="response" value="decline" />
+                                            <button class="btn btn-outline-brand btn-sm" type="submit">Decline</button>
+                                        </form>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="small text-muted mb-0">
+                                        You @(invitation.Status == InvitationStatuses.Accepted ? "accepted" : "declined") this invitation
+                                        @(invitation.RespondedAt is not null ? "on " + invitation.RespondedAt.Value.ToLocalTime().ToString("d MMM yyyy") : "").
+                                    </p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

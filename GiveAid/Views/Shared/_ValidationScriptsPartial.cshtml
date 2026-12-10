@@ -1,0 +1,11 @@
+@* Client-side validation is optional; the server always re-validates every submitted model. *@
+<script>
+    document.querySelectorAll("form").forEach(function (form) {
+        form.addEventListener("submit", function () {
+            var submit = form.querySelector("[type=submit]");
+            if (submit && form.checkValidity()) {
+                submit.classList.add("is-loading");
+            }
+        });
+    });
+</script>

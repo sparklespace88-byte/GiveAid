@@ -1,0 +1,60 @@
+@model PagedList<Invitation>
+@{
+    ViewData["Title"] = "Invitations";
+    var status = ViewBag.Status as string;
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <p class="text-muted mb-0">@Model.TotalCount invitation@(Model.TotalCount == 1 ? "" : "s").</p>
+    <a class="btn btn-brand" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>New invitation</a>
+</div>
+
+<form method="get" class="panel mb-3">
+    <div class="panel-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label" for="status">Status</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">All</option>
+                    @foreach (var item in InvitationStatuses.All)
+                    {
+                        <option value="@item" selected="@(item == status)">@item</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button class="btn btn-brand flex-grow-1" type="submit">Filter</button>
+                <a class="btn btn-outline-brand" asp-action="Index">Reset</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="panel">
+    <div class="table-responsive">
+        <table class="table table-ga align-middle mb-0">
+            <thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Audience</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var invitation in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="small fw-semibold">@invitation.Title</div>
+                            <div class="small text-muted">@(invitation.Location ?? "Location to be confirmed")</div>
+                        </td>
+                        <td class="small">@invitation.EventDate.ToLocalTime().ToString("d MMM yyyy, HH:mm")</td>
+                        <td class="small">@(invitation.User?.FullName ?? "All members")</td>
+                        <td><span class="pill">@invitation.Status</span></td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-brand" asp-action="Edit" asp-route-id="@invitation.Id">Edit</a></td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="5" class="text-muted">No invitations match these filters.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_Pagination" model="Model" />

@@ -1,0 +1,75 @@
+@model Programme
+@{
+    ViewData["Title"] = "Programme details";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">@Model.Title</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-brand btn-sm" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+        <a class="btn btn-outline-brand btn-sm" asp-action="Index">Back to programmes</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="panel">
+            <div class="panel-body">
+                <div class="d-flex gap-2 mb-2">
+                    <span class="badge-soft">@Model.Category.Name</span>
+                    <span class="pill">@Model.Status</span>
+                </div>
+                <p>@Model.Description</p>
+                <dl class="row small mb-0">
+                    <dt class="col-4">Partner</dt><dd class="col-8">@(Model.Ngo?.Name ?? "Give-AID")</dd>
+                    <dt class="col-4">Location</dt><dd class="col-8">@Model.Location</dd>
+                    <dt class="col-4">Dates</dt><dd class="col-8">@Model.StartDate.ToString("d MMM yyyy") – @Model.EndDate.ToString("d MMM yyyy")</dd>
+                    <dt class="col-4">Interested members</dt><dd class="col-8">@Model.Interests.Count</dd>
+                </dl>
+            </div>
+        </div>
+        <div class="panel mt-3">
+            <div class="panel-head"><h2 class="h5 mb-0">Change status</h2></div>
+            <div class="panel-body">
+                <form asp-action="ChangeStatus" asp-route-id="@Model.Id" method="post" class="d-flex gap-2 flex-wrap">
+                    <select name="status" class="form-select" style="max-width:220px">
+                        @foreach (var item in ProgrammeStatuses.All)
+                        {
+                            <option value="@item" selected="@(item == Model.Status)">@item</option>
+                        }
+                    </select>
+                    <button class="btn btn-brand" type="submit">Update status</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel">
+            <div class="panel-head"><h2 class="h5 mb-0">Registered interests</h2></div>
+            <div class="panel-body small">
+                @if (!Model.Interests.Any())
+                {
+                    <p class="text-muted mb-0">No member has registered interest yet.</p>
+                }
+                else
+                {
+                    foreach (var interest in Model.Interests.OrderByDescending(i => i.CreatedAt))
+                    {
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between gap-2">
+                                <strong>@interest.User.FullName</strong>
+                                <span class="pill">@interest.Status</span>
+                            </div>
+                            <div class="text-muted">@interest.User.Email</div>
+                            @if (!string.IsNullOrEmpty(interest.Message))
+                            {
+                                <div>@interest.Message</div>
+                            }
+                        </div>
+                    }
+                    <a class="btn btn-outline-brand btn-sm w-100 mt-2" asp-controller="ProgrammeInterests" asp-action="Index">Manage all interests</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

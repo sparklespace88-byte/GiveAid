@@ -1,0 +1,71 @@
+@model MyQueriesViewModel
+@{
+    ViewData["Title"] = "My queries";
+}
+
+<section class="section">
+    <div class="container">
+        <span class="eyebrow">Member area</span>
+        <h1>My queries</h1>
+        <partial name="_DashboardNav" />
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                @if (!Model.Queries.Any())
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-chat-dots"></i>
+                        <h2 class="h5">No queries yet</h2>
+                        <p>Use the form to ask a question. Replies appear here.</p>
+                    </div>
+                }
+                else
+                {
+                    foreach (var query in Model.Queries)
+                    {
+                        <div class="panel mb-3">
+                            <div class="panel-body">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <h2 class="h6 mb-1"><a asp-action="QueryDetails" asp-route-id="@query.Id">@query.Subject</a></h2>
+                                    <span class="pill">@query.Status</span>
+                                </div>
+                                <p class="small text-muted mb-2">@query.CreatedAt.ToLocalTime().ToString("d MMM yyyy, HH:mm")</p>
+                                <p class="small mb-2">@(query.Message.Length > 180 ? query.Message[..180] + "…" : query.Message)</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="small text-muted">@query.Replies.Count repl@(query.Replies.Count == 1 ? "y" : "ies")</span>
+                                    <a class="btn btn-sm btn-outline-brand" asp-action="QueryDetails" asp-route-id="@query.Id">Open</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+            <div class="col-lg-5">
+                <div class="panel">
+                    <div class="panel-head"><h2 class="h5 mb-0">Ask a new question</h2></div>
+                    <div class="panel-body">
+                        <form asp-action="CreateQuery" method="post" data-loading>
+                            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+                            <div class="mb-3">
+                                <label asp-for="Form.Subject" class="form-label"></label>
+                                <input asp-for="Form.Subject" name="Subject" class="form-control" />
+                                <span asp-validation-for="Form.Subject" class="text-danger small"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Form.Message" class="form-label"></label>
+                                <textarea asp-for="Form.Message" name="Message" class="form-control" rows="5"></textarea>
+                                <span asp-validation-for="Form.Message" class="text-danger small"></span>
+                            </div>
+                            <button class="btn btn-brand w-100" type="submit">Submit query</button>
+                        </form>
+                    </div>
+                </div>
+                <p class="small text-muted mt-3 mb-0">Our team replies inside your dashboard. For urgent matters call +92 21 3575 0000.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

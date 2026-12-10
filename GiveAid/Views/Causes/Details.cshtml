@@ -1,0 +1,78 @@
+@model DonationCause
+@{
+    ViewData["Title"] = Model.Title;
+    var related = ViewBag.RelatedCauses as List<DonationCause> ?? new List<DonationCause>();
+}
+
+<section class="section">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Causes" asp-action="Index">Causes</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+            </ol>
+        </nav>
+
+        <div class="row g-5">
+            <div class="col-lg-7">
+                <img class="detail-media mb-4" src="@(Model.ImagePath ?? "/images/cause-education.jpg")" alt="@Model.Title" />
+                <span class="badge-soft mb-2">@Model.Category</span>
+                <h1>@Model.Title</h1>
+                <p class="lead">@Model.ShortDescription</p>
+                <p style="white-space:pre-line">@Model.Description</p>
+            </div>
+            <div class="col-lg-5">
+                <div class="panel sticky-lg-top" style="top:90px">
+                    <div class="panel-head">
+                        <h2 class="h5 mb-0">Campaign progress</h2>
+                    </div>
+                    <div class="panel-body">
+                        <div class="d-flex justify-content-between align-items-baseline mb-1">
+                            <span class="h3 mb-0">$@Model.RaisedAmount.ToString("N0")</span>
+                            <span class="text-muted small">of $@Model.TargetAmount.ToString("N0")</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" data-progress="@Model.ProgressPercent"></div>
+                        </div>
+                        <p class="small text-muted mt-2 mb-3">@Model.ProgressPercent% funded · $@Model.RemainingAmount.ToString("N0") still needed</p>
+                        @if (!User.IsInRole(Roles.Admin))
+                        {
+                            <a class="btn btn-brand w-100" asp-controller="Donations" asp-action="Create" asp-route-causeId="@Model.Id">
+                                <i class="bi bi-heart-fill me-2"></i>Donate to this cause
+                            </a>
+                            <p class="small text-muted mt-3 mb-0">
+                                Payments are simulated for this academic demonstration. No card details are collected.
+                            </p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (related.Any())
+        {
+            <hr class="my-5" />
+            <h2 class="h4 mb-4">Other @Model.Category causes</h2>
+            <div class="row g-4">
+                @foreach (var item in related)
+                {
+                    <div class="col-md-4">
+                        <article class="cause-card h-100">
+                            <a class="cause-media" asp-action="Details" asp-route-id="@item.Id">
+                                <img src="@(item.ImagePath ?? "/images/cause-education.jpg")" alt="@item.Title" loading="lazy" />
+                            </a>
+                            <div class="cause-body">
+                                <h3 class="h6"><a asp-action="Details" asp-route-id="@item.Id">@item.Title</a></h3>
+                                <div class="progress-track">
+                                    <div class="progress-fill" data-progress="@item.ProgressPercent"></div>
+                                </div>
+                                <p class="small text-muted mt-2 mb-0">@item.ProgressPercent% funded</p>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,219 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Changing lives together";
+}
+
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6 reveal">
+                <span class="hero-badge"><i class="bi bi-shield-check"></i> Transparent, locally led giving</span>
+                <h1>Small acts of kindness, <span class="text-emerald">lasting change</span>.</h1>
+                <p class="lead mt-3">
+                    Give-AID connects generous people with vetted community organisations delivering education,
+                    maternal health, disability inclusion, youth skills and care for older neighbours.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    @if (!User.IsInRole(Roles.Admin))
+                    {
+                        <a class="btn btn-brand btn-lg" asp-controller="Donations" asp-action="Create">
+                            <i class="bi bi-heart-fill me-2"></i>Donate now
+                        </a>
+                    }
+                    <a class="btn btn-outline-brand btn-lg" asp-controller="Causes" asp-action="Index">Explore causes</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-value">$<span data-count-to="@Model.TotalRaised" data-decimals="0">@Model.TotalRaised.ToString("N0")</span></span>
+                        <span class="stat-label">Raised through this platform</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value"><span data-count-to="@Model.ActiveProgrammeCount">@Model.ActiveProgrammeCount</span></span>
+                        <span class="stat-label">Active programmes</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value"><span data-count-to="@Model.PartnerNgoCount">@Model.PartnerNgoCount</span></span>
+                        <span class="stat-label">Partner NGOs</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 reveal">
+                <div class="hero-card">
+                    <img src="~/images/hero.jpg" alt="Children and volunteers at a Give-AID community learning session" class="img-fluid rounded-4" />
+                    <div class="hero-float">
+                        <span class="icon-tile"><i class="bi bi-people-fill"></i></span>
+                        <div>
+                            <strong>@Model.MembersHelped programme registrations</strong>
+                            <div class="small text-muted">Members stepping forward to help</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head reveal">
+            <div>
+                <span class="eyebrow">Where your gift goes</span>
+                <h2>Featured causes</h2>
+                <p>Every cause is tied to a named programme, a local delivery partner and a published target.</p>
+            </div>
+            <a class="btn btn-outline-brand" asp-controller="Causes" asp-action="Index">All causes <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-4">
+            @foreach (var cause in Model.FeaturedCauses)
+            {
+                <div class="col-md-6 col-lg-4 reveal">
+                    <article class="cause-card h-100">
+                        <a class="cause-media" asp-controller="Causes" asp-action="Details" asp-route-id="@cause.Id">
+                            <img src="@(cause.ImagePath ?? "/images/cause-education.jpg")" alt="@cause.Title" loading="lazy" />
+                            <span class="pill">@cause.Category</span>
+                        </a>
+                        <div class="cause-body">
+                            <h3><a asp-controller="Causes" asp-action="Details" asp-route-id="@cause.Id">@cause.Title</a></h3>
+                            <p class="small">@cause.ShortDescription</p>
+                            <div class="progress-meta">
+                                <span><strong>$@cause.RaisedAmount.ToString("N0")</strong> raised</span>
+                                <span>@cause.ProgressPercent% of $@cause.TargetAmount.ToString("N0")</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" data-progress="@cause.ProgressPercent"></div>
+                            </div>
+                            @if (!User.IsInRole(Roles.Admin))
+                            {
+                                <a class="btn btn-brand btn-sm mt-3 w-100" asp-controller="Donations" asp-action="Create" asp-route-causeId="@cause.Id">
+                                    Support this cause
+                                </a>
+                            }
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-head reveal">
+            <div>
+                <span class="eyebrow">Programmes in motion</span>
+                <h2>What we are delivering right now</h2>
+            </div>
+            <a class="btn btn-outline-brand" asp-controller="Programmes" asp-action="Index">View programmes</a>
+        </div>
+        <div class="row g-4">
+            @foreach (var programme in Model.FeaturedProgrammes)
+            {
+                <div class="col-md-6 col-lg-4 reveal">
+                    <article class="panel h-100">
+                        <div class="panel-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge-soft">@programme.Category.Name</span>
+                                <span class="pill">@programme.Status</span>
+                            </div>
+                            <h3 class="h5"><a asp-controller="Programmes" asp-action="Details" asp-route-id="@programme.Id">@programme.Title</a></h3>
+                            <p class="small mb-2"><i class="bi bi-geo-alt me-1"></i>@programme.Location</p>
+                            <p class="small">@(programme.Description.Length > 150 ? programme.Description[..150] + "…" : programme.Description)</p>
+                            <p class="small text-muted mb-0">Delivered by @(programme.Ngo?.Name ?? "Give-AID")</p>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-6 reveal">
+                <img class="img-fluid rounded-4" src="~/images/hero-children.jpg" alt="Children supported by Give-AID programmes" loading="lazy" />
+            </div>
+            <div class="col-lg-6 reveal">
+                <span class="eyebrow">About Give-AID</span>
+                <h2>@(Model.AboutPreview?.Title ?? "Who we are")</h2>
+                <p>@(Model.AboutPreview?.Content)</p>
+                <div class="stat-band my-4">
+                    <div class="stat-item">
+                        <span class="stat-value"><span data-count-to="@Model.DonationCount">@Model.DonationCount</span></span>
+                        <span class="stat-label">Completed donations</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value"><span data-count-to="@Model.ActiveProgrammeCount">@Model.ActiveProgrammeCount</span></span>
+                        <span class="stat-label">Live programmes</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value"><span data-count-to="@Model.PartnerNgoCount">@Model.PartnerNgoCount</span></span>
+                        <span class="stat-label">Local partners</span>
+                    </div>
+                </div>
+                <a class="btn btn-navy" asp-controller="About" asp-action="Index">Read our story</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (Model.GalleryItems.Any())
+{
+    <section class="section section-alt">
+        <div class="container">
+            <div class="section-head reveal">
+                <div>
+                    <span class="eyebrow">From the field</span>
+                    <h2>Moments from our programmes</h2>
+                </div>
+                <a class="btn btn-outline-brand" asp-controller="Gallery" asp-action="Index">Open gallery</a>
+            </div>
+            <div class="gallery-grid gallery-grid--trio">
+                @foreach (var item in Model.GalleryItems)
+                {
+                    <a class="gallery-item reveal" href="@item.ImagePath" data-lightbox data-caption="@item.Caption">
+                        <img src="@item.ImagePath" alt="@item.Title" loading="lazy" />
+                        <span class="gallery-caption">@item.Title</span>
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@if (Model.Partners.Any())
+{
+    <section class="section-sm">
+        <div class="container">
+            <p class="text-center text-muted small text-uppercase mb-4">Supported by partners who share our values</p>
+            <div class="row g-3 justify-content-center">
+                @foreach (var partner in Model.Partners)
+                {
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <div class="partner-card h-100 text-center">
+                            @if (!string.IsNullOrEmpty(partner.LogoPath))
+                            {
+                                <img class="partner-logo mb-2" src="@partner.LogoPath" alt="@partner.Name logo" loading="lazy" />
+                            }
+                            <div class="small fw-semibold">@partner.Name</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<section class="section section-navy">
+    <div class="container text-center reveal">
+        <h2 class="mb-3">Your generosity becomes someone's turning point.</h2>
+        <p class="lead mb-4">Choose a cause, give what you can, and follow exactly what your donation delivers.</p>
+        @if (!User.IsInRole(Roles.Admin))
+        {
+            <a class="btn btn-brand btn-lg" asp-controller="Donations" asp-action="Create">
+                <i class="bi bi-heart-fill me-2"></i>Make a donation
+            </a>
+            <p class="small mt-3 mb-0 opacity-75">Payments on this academic demonstration are simulated. No real card details are collected.</p>
+        }
+    </div>
+</section>

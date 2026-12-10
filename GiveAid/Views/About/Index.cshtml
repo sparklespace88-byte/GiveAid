@@ -1,0 +1,78 @@
+@model List<AboutSection>
+@{
+    ViewData["Title"] = "About us";
+    string IconFor(string? icon) => (icon ?? "").ToLowerInvariant() switch
+    {
+        "heart" => "bi-heart-fill",
+        "target" => "bi-bullseye",
+        "eye" => "bi-eye-fill",
+        "shield" => "bi-shield-check",
+        "book" => "bi-book",
+        "users" => "bi-people-fill",
+        "chart" => "bi-bar-chart-line-fill",
+        _ => "bi-stars"
+    };
+}
+
+<section class="section-sm section-alt">
+    <div class="container">
+        <span class="eyebrow">About Give-AID</span>
+        <h1>Changing lives together</h1>
+        <p class="lead mb-0" style="max-width:780px">We are a non-profit that channels transparent support into locally led programmes for children, women, youth, people with disabilities and older people.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="stat-band mb-5">
+            <div class="stat-item">
+                <span class="stat-value"><span data-count-to="@ViewBag.NgoCount">@ViewBag.NgoCount</span></span>
+                <span class="stat-label">Partner NGOs</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value"><span data-count-to="@ViewBag.PartnerCount">@ViewBag.PartnerCount</span></span>
+                <span class="stat-label">Corporate &amp; institutional partners</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value"><span data-count-to="@ViewBag.ProgrammeCount">@ViewBag.ProgrammeCount</span></span>
+                <span class="stat-label">Programmes delivered</span>
+            </div>
+        </div>
+
+        @foreach (var aboutSection in Model)
+        {
+            <div class="row g-4 align-items-start mb-4 reveal" id="section-@aboutSection.Id">
+                <div class="col-lg-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="icon-tile"><i class="bi @IconFor(aboutSection.Icon)"></i></span>
+                        <div>
+                            <h2 class="h4 mb-0">@aboutSection.Title</h2>
+                            @if (!string.IsNullOrEmpty(aboutSection.Subtitle))
+                            {
+                                <span class="small text-muted">@aboutSection.Subtitle</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <p class="mb-0" style="white-space:pre-line">@aboutSection.Content</p>
+                </div>
+            </div>
+            <hr class="my-4" />
+        }
+
+        <div class="panel">
+            <div class="panel-body text-center">
+                <h2 class="h4">Want to be part of the story?</h2>
+                <p class="mb-3">Join as a member to follow our programmes, register your interest or make a donation.</p>
+                <div class="d-flex gap-2 justify-content-center flex-wrap">
+                    <a class="btn btn-brand" asp-controller="Account" asp-action="Register">Create an account</a>
+                    @if (!User.IsInRole(Roles.Admin))
+                    {
+                        <a class="btn btn-outline-brand" asp-controller="Donations" asp-action="Create">Donate</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

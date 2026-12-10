@@ -1,0 +1,88 @@
+@model GiveAid.Services.PagedList<DonationCause>
+@{
+    ViewData["Title"] = "Our causes";
+    var selectedCategory = ViewBag.Category as string;
+    var search = ViewBag.Search as string;
+}
+
+<section class="section-sm section-alt">
+    <div class="container">
+        <span class="eyebrow">Choose where to help</span>
+        <h1>Our causes</h1>
+        <p class="lead mb-0" style="max-width:720px">Every cause is linked to a running programme, a local partner and a published target. Pick the one that matters most to you.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <form method="get" class="panel mb-4" role="search">
+            <div class="panel-body">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label" for="search">Search causes</label>
+                        <input class="form-control" id="search" name="search" value="@search" placeholder="e.g. school, clinic, wheelchair" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="category">Category</label>
+                        <select class="form-select" id="category" name="category">
+                            <option value="">All categories</option>
+                            @foreach (var category in (string[])ViewBag.Categories)
+                            {
+                                <option value="@category" selected="@(category == selectedCategory)">@category</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4 d-flex gap-2">
+                        <button class="btn btn-brand flex-grow-1" type="submit"><i class="bi bi-search me-1"></i>Filter</button>
+                        <a class="btn btn-outline-brand" asp-controller="Causes" asp-action="Index">Reset</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <i class="bi bi-heart"></i>
+                <h2 class="h5">No causes match your filters</h2>
+                <p>Try a different category or clear the search.</p>
+                <a class="btn btn-brand" asp-controller="Causes" asp-action="Index">Show all causes</a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var cause in Model)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <article class="cause-card h-100">
+                            <a class="cause-media" asp-action="Details" asp-route-id="@cause.Id">
+                                <img src="@(cause.ImagePath ?? "/images/cause-education.jpg")" alt="@cause.Title" loading="lazy" />
+                                <span class="pill">@cause.Category</span>
+                            </a>
+                            <div class="cause-body">
+                                <h2 class="h5"><a asp-action="Details" asp-route-id="@cause.Id">@cause.Title</a></h2>
+                                <p class="small">@cause.ShortDescription</p>
+                                <div class="progress-meta">
+                                    <span><strong>$@cause.RaisedAmount.ToString("N0")</strong> raised</span>
+                                    <span>@cause.ProgressPercent%</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill" data-progress="@cause.ProgressPercent"></div>
+                                </div>
+                                <div class="d-flex gap-2 mt-3">
+                                    @if (!User.IsInRole(Roles.Admin))
+                                    {
+                                        <a class="btn btn-brand btn-sm flex-grow-1" asp-controller="Donations" asp-action="Create" asp-route-causeId="@cause.Id">Donate</a>
+                                    }
+                                    <a class="btn btn-outline-brand btn-sm" asp-action="Details" asp-route-id="@cause.Id">Details</a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+            <partial name="_Pagination" model="Model" />
+        }
+    </div>
+</section>

@@ -1,0 +1,58 @@
+﻿@model ProfileViewModel
+@{
+    ViewData["Title"] = "My profile";
+}
+
+<section class="section">
+    <div class="container" style="max-width:900px">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Your account</span>
+                <h1>My profile</h1>
+            </div>
+            @if (ViewData["HasPassword"] is true)
+            {
+                <a class="btn btn-outline-brand" asp-action="ChangePassword">Change password</a>
+            }
+            else
+            {
+                <a class="btn btn-outline-brand" asp-action="SetPassword">Set password</a>
+            }
+        </div>
+
+        <div class="panel">
+            <div class="panel-body">
+                <form asp-action="Profile" method="post" data-loading>
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="FullName" class="form-label"></label>
+                            <input asp-for="FullName" class="form-control" autocomplete="name" />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" readonly />
+                            <div class="form-text">Contact an administrator to change your email address.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PhoneNumber" class="form-label"></label>
+                            <input asp-for="PhoneNumber" class="form-control" autocomplete="tel" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Address" class="form-label"></label>
+                            <input asp-for="Address" class="form-control" autocomplete="street-address" />
+                            <span asp-validation-for="Address" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <button class="btn btn-brand mt-4" type="submit">Save changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

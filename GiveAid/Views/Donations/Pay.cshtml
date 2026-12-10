@@ -1,0 +1,64 @@
+@model Donation
+@{
+    ViewData["Title"] = "Simulated payment";
+}
+
+<section class="section">
+    <div class="container" style="max-width:720px">
+        <div class="alert alert-warning d-flex gap-2" role="alert">
+            <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+            <div>
+                <strong>Simulated payment gateway.</strong>
+                This is an academic demonstration. No real card is charged, and you must not enter real card details.
+                Choose an outcome below to test the success and failure paths.
+            </div>
+        </div>
+
+        <div class="receipt-box mb-4">
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+                <div>
+                    <div class="small text-muted">Donation reference</div>
+                    <div class="fw-semibold">@Model.Reference</div>
+                </div>
+                <div class="text-end">
+                    <div class="small text-muted">Amount</div>
+                    <div class="h4 mb-0">$@Model.Amount.ToString("N2")</div>
+                </div>
+            </div>
+            <hr />
+            <dl class="row small mb-0">
+                <dt class="col-5">Cause</dt><dd class="col-7">@Model.Cause.Title</dd>
+                <dt class="col-5">Donor</dt><dd class="col-7">@Model.DonorName</dd>
+                <dt class="col-5">Email</dt><dd class="col-7">@Model.DonorEmail</dd>
+                <dt class="col-5">Status</dt><dd class="col-7"><span class="pill">@Model.Status</span></dd>
+            </dl>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <form asp-action="Pay" method="post" data-loading>
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="reference" value="@Model.Reference" />
+                    <input type="hidden" name="outcome" value="success" />
+                    <button class="btn btn-brand btn-lg w-100" type="submit">
+                        <i class="bi bi-check-circle me-2"></i>Approve payment
+                    </button>
+                </form>
+            </div>
+            <div class="col-md-6">
+                <form asp-action="Pay" method="post" data-loading>
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="reference" value="@Model.Reference" />
+                    <input type="hidden" name="outcome" value="failure" />
+                    <button class="btn btn-outline-brand btn-lg w-100" type="submit">
+                        <i class="bi bi-x-circle me-2"></i>Decline (test failure)
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <p class="small text-muted text-center mt-4 mb-0">
+            Need to change something? <a asp-action="Create">Start a new donation</a>.
+        </p>
+    </div>
+</section>

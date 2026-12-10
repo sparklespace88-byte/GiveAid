@@ -1,0 +1,64 @@
+@model User
+@{
+    ViewData["Title"] = "Member details";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">@Model.FullName</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-brand btn-sm" asp-action="Edit" asp-route-id="@Model.Id">Edit account</a>
+        <a class="btn btn-outline-brand btn-sm" asp-action="Index">Back to members</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="panel">
+            <div class="panel-head"><h2 class="h5 mb-0">Account</h2></div>
+            <div class="panel-body">
+                <dl class="row small mb-0">
+                    <dt class="col-5">Email</dt><dd class="col-7">@Model.Email</dd>
+                    <dt class="col-5">Phone</dt><dd class="col-7">@(Model.PhoneNumber ?? "—")</dd>
+                    <dt class="col-5">Address</dt><dd class="col-7">@(Model.Address ?? "—")</dd>
+                    <dt class="col-5">Role</dt><dd class="col-7">@Model.Role.Name</dd>
+                    <dt class="col-5">Status</dt><dd class="col-7"><span class="pill">@(Model.IsActive ? "Active" : "Deactivated")</span></dd>
+                    <dt class="col-5">Joined</dt><dd class="col-7">@Model.CreatedAt.ToLocalTime().ToString("d MMM yyyy")</dd>
+                    <dt class="col-5">Last login</dt><dd class="col-7">@(Model.LastLoginAt?.ToLocalTime().ToString("d MMM yyyy, HH:mm") ?? "Never")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="row g-3">
+            <div class="col-6">
+                <div class="kpi">
+                    <div class="kpi-label">Total donated</div>
+                    <div class="kpi-value">$@(((decimal)ViewBag.DonationTotal).ToString("N0"))</div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="kpi">
+                    <div class="kpi-label">Donations</div>
+                    <div class="kpi-value">@ViewBag.DonationCount</div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="kpi">
+                    <div class="kpi-label">Programme interests</div>
+                    <div class="kpi-value">@ViewBag.InterestCount</div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="kpi">
+                    <div class="kpi-label">Queries submitted</div>
+                    <div class="kpi-value">@ViewBag.QueryCount</div>
+                </div>
+            </div>
+        </div>
+        <div class="panel mt-3">
+            <div class="panel-body small text-muted">
+                Donation records are immutable from the member's perspective. Administrators can review and refund a donation from the donations module.
+            </div>
+        </div>
+    </div>
+</div>

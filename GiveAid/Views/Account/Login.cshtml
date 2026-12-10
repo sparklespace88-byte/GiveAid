@@ -1,0 +1,67 @@
+﻿@model LoginViewModel
+@{
+    ViewData["Title"] = "Log in";
+}
+
+<section class="auth-wrap">
+    <div class="auth-visual d-none d-lg-flex">
+        <div>
+            <span class="hero-badge"><i class="bi bi-heart-pulse-fill"></i> Welcome back</span>
+            <h2>Every gift tells a story.</h2>
+            <p class="text-white-50">Sign in to follow your donations, manage programme interests and read replies from our team.</p>
+            <ul>
+                <li><i class="bi bi-check-circle-fill"></i><span>See every donation you have made, with its reference.</span></li>
+                <li><i class="bi bi-check-circle-fill"></i><span>Register interest in programmes near you.</span></li>
+                <li><i class="bi bi-check-circle-fill"></i><span>Receive invitations to community events.</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="auth-panel">
+        <div class="auth-card">
+            <h1 class="h3">Log in to Give-AID</h1>
+            <p class="text-muted small">Use the email address you registered with.</p>
+
+            <a class="btn btn-google w-100" asp-action="ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl">
+                <partial name="_GoogleIcon" /> Continue with Google
+            </a>
+            <div class="auth-divider"><span>or use your email</span></div>
+
+            <form asp-action="Login" method="post" data-loading>
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="email" autofocus />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <div class="position-relative">
+                        <input asp-for="Password" class="form-control pe-5" autocomplete="current-password" />
+                        <button type="button" class="btn btn-sm position-absolute end-0 top-50 translate-middle-y text-muted" data-toggle-password="Password" aria-label="Show or hide password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <div class="form-check mb-0">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label small"></label>
+                    </div>
+                </div>
+                <button class="btn btn-brand w-100" type="submit">Log in</button>
+            </form>
+
+            <p class="small text-center mt-4 mb-0">
+                New to Give-AID? <a asp-action="Register">Create an account</a>
+            </p>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

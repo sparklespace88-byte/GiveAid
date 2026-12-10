@@ -1,0 +1,109 @@
+@model ProgrammeFormViewModel
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit programme" : "New programme";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">@ViewData["Title"]</h1>
+    <a class="btn btn-outline-brand btn-sm" asp-action="Index">Back to programmes</a>
+</div>
+
+<form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.Id : (int?)null)" method="post" enctype="multipart/form-data" data-loading>
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="panel">
+                <div class="panel-body">
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label"></label>
+                        <input asp-for="Title" class="form-control" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-0">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="8" maxlength="4000"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="panel mb-3">
+                <div class="panel-body">
+                    <div class="mb-3">
+                        <label asp-for="CategoryId" class="form-label"></label>
+                        <select asp-for="CategoryId" class="form-select">
+                            @foreach (var category in Model.Categories)
+                            {
+                                <option value="@category.Id">@category.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="NgoId" class="form-label"></label>
+                        <select asp-for="NgoId" class="form-select">
+                            <option value="">Delivered by Give-AID</option>
+                            @foreach (var ngo in Model.Ngos)
+                            {
+                                <option value="@ngo.Id">@ngo.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="NgoId" class="text-danger small"></span>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label asp-for="StartDate" class="form-label"></label>
+                            <input asp-for="StartDate" class="form-control" type="date" />
+                            <span asp-validation-for="StartDate" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="EndDate" class="form-label"></label>
+                            <input asp-for="EndDate" class="form-control" type="date" />
+                            <span asp-validation-for="EndDate" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="mb-3 mt-3">
+                        <label asp-for="Location" class="form-label"></label>
+                        <input asp-for="Location" class="form-control" />
+                        <span asp-validation-for="Location" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Status" class="form-label"></label>
+                        <select asp-for="Status" class="form-select">
+                            @foreach (var item in ProgrammeStatuses.All)
+                            {
+                                <option value="@item">@item</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Status" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-0">
+                        <label asp-for="ImageFile" class="form-label">Programme image</label>
+                        <img id="programmeImagePreview"
+                             src="@(string.IsNullOrEmpty(Model.ExistingImagePath) ? "/images/gallery-outreach.jpg" : Model.ExistingImagePath)"
+                             alt="Programme image preview" class="image-field-preview mb-2" />
+                        <input asp-for="ImageFile" class="form-control" type="file"
+                               accept=".jpg,.jpeg,.png,.webp,.gif" data-image-input="#programmeImagePreview" />
+                        <span asp-validation-for="ImageFile" class="text-danger small"></span>
+                        <div class="form-text">
+                            Optional. JPG, PNG, WEBP or GIF up to 5 MB. Leave this empty to keep the default image shown above.
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.ExistingImagePath))
+                        {
+                            <input type="hidden" asp-for="ExistingImagePath" />
+                        }
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-brand w-100" type="submit">@(isEdit ? "Save changes" : "Create programme")</button>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

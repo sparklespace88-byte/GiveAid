@@ -1,0 +1,115 @@
+@model DonateViewModel
+@{
+    ViewData["Title"] = "Make a donation";
+}
+
+<section class="section-sm section-alt">
+    <div class="container">
+        <span class="eyebrow">Give with confidence</span>
+        <h1>Make a donation</h1>
+        <p class="lead mb-0">Choose a cause and an amount. Payment is simulated for this academic project, so no real card details are collected.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-7">
+                <div class="panel">
+                    <div class="panel-body">
+                        <form asp-action="Create" method="post" data-loading>
+                            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                            <div class="mb-3">
+                                <label asp-for="CauseId" class="form-label"></label>
+                                <select asp-for="CauseId" class="form-select">
+                                    <option value="0">— Choose a cause —</option>
+                                    @foreach (var cause in Model.Causes)
+                                    {
+                                        <option value="@cause.Id">@cause.Title (@cause.Category)</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="CauseId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Amount" class="form-label"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input asp-for="Amount" class="form-control" type="number" min="1" max="1000000" step="1" />
+                                </div>
+                                <span asp-validation-for="Amount" class="text-danger small"></span>
+                                <div class="pill-list mt-2">
+                                    @foreach (var amount in new[] { 20, 35, 50, 100, 250 })
+                                    {
+                                        <button class="pill" type="button" data-amount="@amount">$@amount</button>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="DonorName" class="form-label"></label>
+                                    <input asp-for="DonorName" class="form-control" autocomplete="name" />
+                                    <span asp-validation-for="DonorName" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="DonorEmail" class="form-label"></label>
+                                    <input asp-for="DonorEmail" class="form-control" autocomplete="email" />
+                                    <span asp-validation-for="DonorEmail" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="mb-3 mt-3">
+                                <label asp-for="Message" class="form-label"></label>
+                                <textarea asp-for="Message" class="form-control" rows="3" maxlength="500"></textarea>
+                                <span asp-validation-for="Message" class="text-danger small"></span>
+                            </div>
+
+                            <div class="form-check mb-4">
+                                <input asp-for="IsAnonymous" class="form-check-input" />
+                                <label asp-for="IsAnonymous" class="form-check-label small"></label>
+                            </div>
+
+                            <button class="btn btn-brand btn-lg w-100" type="submit">
+                                Continue to simulated payment <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                            <p class="small text-muted text-center mt-3 mb-0">
+                                You will see a clearly labelled simulation screen. No money is transferred.
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="panel mb-4">
+                    <div class="panel-head"><h2 class="h5 mb-0">How your donation works</h2></div>
+                    <div class="panel-body small">
+                        <p><span class="pill me-2">1</span> Choose a cause and amount.</p>
+                        <p><span class="pill me-2">2</span> Confirm your details.</p>
+                        <p><span class="pill me-2">3</span> Complete the simulated payment.</p>
+                        <p class="mb-0"><span class="pill me-2">4</span> Receive a confirmation with a unique reference.</p>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-body small">
+                        <h2 class="h6"><i class="bi bi-shield-check me-2 text-emerald"></i>Safe by design</h2>
+                        <p class="mb-0">This site never asks for card numbers, expiry dates or CVV codes. Donation records store only the amount, cause, donor details and simulated result.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll("[data-amount]").forEach(function (button) {
+            button.addEventListener("click", function () {
+                var input = document.getElementById("Amount");
+                if (input) input.value = button.getAttribute("data-amount");
+            });
+        });
+    </script>
+}

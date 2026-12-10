@@ -1,0 +1,103 @@
+@model CauseFormViewModel
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit cause" : "New cause";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">@ViewData["Title"]</h1>
+    <a class="btn btn-outline-brand btn-sm" asp-action="Index">Back to causes</a>
+</div>
+
+<form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.Id : (int?)null)" method="post" enctype="multipart/form-data" data-loading>
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+    <input type="hidden" asp-for="Id" />
+    @if (isEdit)
+    {
+        <input type="hidden" name="Id" value="@Model.Id" />
+    }
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="panel">
+                <div class="panel-body">
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label"></label>
+                        <input asp-for="Title" class="form-control" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="ShortDescription" class="form-label"></label>
+                        <textarea asp-for="ShortDescription" class="form-control" rows="2" maxlength="1000"></textarea>
+                        <span asp-validation-for="ShortDescription" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-0">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="8" maxlength="4000"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="panel mb-3">
+                <div class="panel-body">
+                    <div class="mb-3">
+                        <label asp-for="Category" class="form-label"></label>
+                        <select asp-for="Category" class="form-select">
+                            @foreach (var category in CauseCategories.All)
+                            {
+                                <option value="@category">@category</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Category" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="TargetAmount" class="form-label"></label>
+                        <input asp-for="TargetAmount" class="form-control" type="number" min="1" step="0.01" />
+                        <span asp-validation-for="TargetAmount" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="RaisedAmount" class="form-label"></label>
+                        <input asp-for="RaisedAmount" class="form-control" type="number" min="0" step="0.01" />
+                        <span asp-validation-for="RaisedAmount" class="text-danger small"></span>
+                        <div class="form-text">Successful donations add to this automatically.</div>
+                    </div>
+                    <div class="mb-0">
+                        <label asp-for="ImageFile" class="form-label">Cause image</label>
+                        <img id="causeImagePreview"
+                             src="@(string.IsNullOrEmpty(Model.ExistingImagePath) ? "/images/cause-education.jpg" : Model.ExistingImagePath)"
+                             alt="Cause image preview" class="image-field-preview mb-2" />
+                        <input asp-for="ImageFile" class="form-control" type="file"
+                               accept=".jpg,.jpeg,.png,.webp,.gif" data-image-input="#causeImagePreview" />
+                        <span asp-validation-for="ImageFile" class="text-danger small"></span>
+                        <div class="form-text">
+                            Optional. JPG, PNG, WEBP or GIF up to 5 MB. Leave this empty to keep the default image shown above.
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.ExistingImagePath))
+                        {
+                            <input type="hidden" asp-for="ExistingImagePath" />
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="panel mb-3">
+                <div class="panel-body">
+                    <div class="form-check mb-2">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label"></label>
+                    </div>
+                    <div class="form-check">
+                        <input asp-for="IsFeatured" class="form-check-input" />
+                        <label asp-for="IsFeatured" class="form-check-label"></label>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-brand w-100" type="submit">@(isEdit ? "Save changes" : "Create cause")</button>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

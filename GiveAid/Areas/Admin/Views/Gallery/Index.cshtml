@@ -1,0 +1,75 @@
+@model PagedList<GalleryItem>
+@{
+    ViewData["Title"] = "Manage gallery";
+    var search = ViewBag.Search as string;
+    var status = ViewBag.Status as string;
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <p class="text-muted mb-0">@Model.TotalCount image@(Model.TotalCount == 1 ? "" : "s").</p>
+    <a class="btn btn-brand" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Add image</a>
+</div>
+
+<form method="get" class="panel mb-3">
+    <div class="panel-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label" for="search">Search</label>
+                <input class="form-control" id="search" name="search" value="@search" placeholder="Title or category" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="status">Visibility</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">All</option>
+                    <option value="published" selected="@(status == "published")">Published</option>
+                    <option value="hidden" selected="@(status == "hidden")">Hidden</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-brand flex-grow-1" type="submit">Filter</button>
+                <a class="btn btn-outline-brand" asp-action="Index">Reset</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="row g-3">
+    @foreach (var item in Model)
+    {
+        <div class="col-sm-6 col-xl-4">
+            <div class="panel h-100">
+                <img src="@item.ImagePath" class="card-img-top" alt="@item.Title" style="height:160px;object-fit:cover" loading="lazy" />
+                <div class="panel-body">
+                    <div class="d-flex justify-content-between gap-2">
+                        <h2 class="h6 mb-1">@item.Title</h2>
+                        <span class="pill">@(item.IsPublished ? "Published" : "Hidden")</span>
+                    </div>
+                    <p class="small text-muted mb-1">@(item.Category ?? "Uncategorised") · order @item.DisplayOrder</p>
+                    @if (!string.IsNullOrEmpty(item.Caption))
+                    {
+                        <p class="small mb-2">@item.Caption</p>
+                    }
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-brand" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                        <form asp-action="TogglePublished" asp-route-id="@item.Id" method="post" data-confirm="Change this image's visibility?">
+                            <button class="btn btn-sm btn-outline-brand" type="submit">@(item.IsPublished ? "Hide" : "Publish")</button>
+                        </form>
+                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" data-confirm="Permanently delete this image? The uploaded file is removed too and this cannot be undone.">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <i class="bi bi-images"></i>
+        <h2 class="h5">No gallery items match these filters</h2>
+    </div>
+}
+
+<partial name="_Pagination" model="Model" />

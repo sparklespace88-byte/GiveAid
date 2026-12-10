@@ -1,0 +1,62 @@
+@model List<Partner>
+@{
+    ViewData["Title"] = "Our partners";
+}
+
+<section class="section-sm section-alt">
+    <div class="container">
+        <span class="eyebrow">Stronger together</span>
+        <h1>Our partners</h1>
+        <p class="lead mb-0" style="max-width:760px">Businesses, universities and media organisations that donate services, expertise and funding to our programmes.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <i class="bi bi-hand-thumbs-up"></i>
+                <h2 class="h5">No partners are listed yet</h2>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var partner in Model)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <article class="panel h-100 text-center">
+                            <div class="panel-body">
+                                @if (!string.IsNullOrEmpty(partner.LogoPath))
+                                {
+                                    <img class="partner-logo mb-3" src="@partner.LogoPath" alt="@partner.Name logo" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <span class="icon-tile mx-auto mb-3"><i class="bi bi-building"></i></span>
+                                }
+                                <h2 class="h5">@partner.Name</h2>
+                                <p class="small">@partner.Description</p>
+                                @if (!string.IsNullOrEmpty(partner.WebsiteUrl))
+                                {
+                                    <a class="btn btn-outline-brand btn-sm" href="@partner.WebsiteUrl" target="_blank" rel="noopener noreferrer">
+                                        Visit website <i class="bi bi-box-arrow-up-right ms-1"></i>
+                                    </a>
+                                }
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+
+        <div class="panel mt-5">
+            <div class="panel-body text-center">
+                <h2 class="h4">Become a partner</h2>
+                <p class="mb-3">We work with organisations that can contribute funding, logistics, expertise or reach. Tell us how you would like to help.</p>
+                <a class="btn btn-brand" asp-controller="Contact" asp-action="Index">Start a conversation</a>
+            </div>
+        </div>
+    </div>
+</section>

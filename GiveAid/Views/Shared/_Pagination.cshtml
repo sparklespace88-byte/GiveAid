@@ -1,0 +1,42 @@
+@model GiveAid.Services.IPagedResult
+@{
+    if (Model.TotalPages <= 1) { return; }
+
+    var query = Context.Request.Query;
+    string PageUrl(int page)
+    {
+        var parts = new List<string>();
+        foreach (var key in query.Keys)
+        {
+            if (string.Equals(key, "page", StringComparison.OrdinalIgnoreCase)) continue;
+            foreach (var value in query[key])
+            {
+                if (!string.IsNullOrEmpty(value))
+                    parts.Add($"{Uri.EscapeDataString(key)}={Uri.EscapeDataString(value!)}");
+            }
+        }
+        parts.Add($"page={page}");
+        return $"{Context.Request.Path}?{string.Join("&", parts)}";
+    }
+
+    var start = Math.Max(1, Model.PageIndex - 2);
+    var end = Math.Min(Model.TotalPages, start + 4);
+    start = Math.Max(1, end - 4);
+}
+<nav class="mt-4" aria-label="Pagination">
+    <ul class="pagination justify-content-center flex-wrap">
+        <li class="page-item @(Model.HasPrevious ? "" : "disabled")">
+            <a class="page-link" href="@(Model.HasPrevious ? PageUrl(Model.PageIndex - 1) : "#")" aria-label="Previous page">Previous</a>
+        </li>
+        @for (var i = start; i <= end; i++)
+        {
+            <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                <a class="page-link" href="@PageUrl(i)" aria-current="@(i == Model.PageIndex ? "page" : null)">@i</a>
+            </li>
+        }
+        <li class="page-item @(Model.HasNext ? "" : "disabled")">
+            <a class="page-link" href="@(Model.HasNext ? PageUrl(Model.PageIndex + 1) : "#")" aria-label="Next page">Next</a>
+        </li>
+    </ul>
+    <p class="text-center small text-muted mb-0">Page @Model.PageIndex of @Model.TotalPages · @Model.TotalCount record@(Model.TotalCount == 1 ? "" : "s")</p>
+</nav>

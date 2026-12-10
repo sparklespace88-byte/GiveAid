@@ -1,0 +1,64 @@
+@model PagedList<Query>
+@{
+    ViewData["Title"] = "Member queries";
+    var search = ViewBag.Search as string;
+    var status = ViewBag.Status as string;
+    var openCount = ViewBag.OpenCount is int count ? count : 0;
+}
+
+<p class="text-muted">@Model.TotalCount quer@(Model.TotalCount == 1 ? "y" : "ies") · <strong>@openCount open</strong> across all queries.</p>
+
+<form method="get" class="panel mb-3">
+    <div class="panel-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label" for="search">Search</label>
+                <input class="form-control" id="search" name="search" value="@search" placeholder="Subject, content, member name or email" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="status">Status</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">All</option>
+                    @foreach (var item in QueryStatuses.All)
+                    {
+                        <option value="@item" selected="@(item == status)">@item</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-brand flex-grow-1" type="submit">Filter</button>
+                <a class="btn btn-outline-brand" asp-action="Index">Reset</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="panel">
+    <div class="table-responsive">
+        <table class="table table-ga align-middle mb-0">
+            <thead><tr><th scope="col">Member</th><th scope="col">Subject</th><th scope="col">Received</th><th scope="col">Replies</th><th scope="col">Status</th><th scope="col" class="text-end">Action</th></tr></thead>
+            <tbody>
+                @foreach (var query in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="small fw-semibold">@query.User.FullName</div>
+                            <div class="small text-muted">@query.User.Email</div>
+                        </td>
+                        <td class="small">@query.Subject</td>
+                        <td class="small">@query.CreatedAt.ToLocalTime().ToString("d MMM yyyy")</td>
+                        <td class="small">@query.Replies.Count</td>
+                        <td><span class="pill">@query.Status</span></td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-brand" asp-action="Details" asp-route-id="@query.Id">Open</a></td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="6" class="text-muted">No queries match these filters.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_Pagination" model="Model" />

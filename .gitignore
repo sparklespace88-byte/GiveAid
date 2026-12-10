@@ -1,0 +1,49 @@
+## Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+*.swp
+
+## Local data and secrets
+GiveAid/App_Data/
+appsettings.*.local.json
+*.db
+*.mdf
+*.ldf
+*.bak
+.env
+
+## Uploaded media (keep the folder, not its contents)
+GiveAid/wwwroot/uploads/*
+!GiveAid/wwwroot/uploads/.gitkeep
+
+## Logs and temporary verification artefacts
+*.log
+app.log
+app.pid
+jar_*.txt
+*.html.tmp
+smoke*.sh
+
+## OS files
+Thumbs.db
+.DS_Store
+
+## Packages and publish output
+*.nupkg
+publish/
+
+## Chat attachments and tooling artefacts
+.cloud-attachments/
+.freebuff/
+Give-AID.zip

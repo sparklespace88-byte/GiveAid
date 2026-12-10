@@ -1,0 +1,76 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Create your account";
+}
+
+<section class="auth-wrap">
+    <div class="auth-visual d-none d-lg-flex">
+        <div>
+            <span class="hero-badge"><i class="bi bi-people-fill"></i> Join Give-AID</span>
+            <h2>Turn compassion into action.</h2>
+            <p class="text-white-50">Members track donations, follow programmes, register interest and receive invitations to community events.</p>
+            <ul>
+                <li><i class="bi bi-check-circle-fill"></i><span>A permanent record of every donation and its reference.</span></li>
+                <li><i class="bi bi-check-circle-fill"></i><span>One place to manage programme interests and queries.</span></li>
+                <li><i class="bi bi-check-circle-fill"></i><span>Free to join. Your details are never sold or shared.</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="auth-panel">
+        <div class="auth-card">
+            <h1 class="h3">Create your member account</h1>
+            <p class="text-muted small">It takes less than a minute. All fields are required.</p>
+
+            <a class="btn btn-google w-100" asp-action="ExternalLogin">
+                <partial name="_GoogleIcon" /> Continue with Google
+            </a>
+            <div class="auth-divider"><span>or sign up with your email</span></div>
+
+            <form asp-action="Register" method="post" data-loading>
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <input asp-for="FullName" class="form-control" autocomplete="name" autofocus />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="email" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <div class="position-relative">
+                        <input asp-for="Password" class="form-control pe-5" autocomplete="new-password" />
+                        <button type="button" class="btn btn-sm position-absolute end-0 top-50 translate-middle-y text-muted" data-toggle-password="Password" aria-label="Show or hide password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                    <div class="form-text">At least 8 characters.</div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="ConfirmPassword" class="form-label"></label>
+                    <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                </div>
+                <div class="form-check mb-3">
+                    <input asp-for="AcceptTerms" class="form-check-input" />
+                    <label asp-for="AcceptTerms" class="form-check-label small"></label>
+                    <span asp-validation-for="AcceptTerms" class="text-danger small d-block"></span>
+                </div>
+                <button class="btn btn-brand w-100" type="submit">Create account</button>
+            </form>
+
+            <p class="small text-center mt-4 mb-0">
+                Already registered? <a asp-action="Login">Log in</a>
+            </p>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

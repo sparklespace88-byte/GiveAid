@@ -1,0 +1,85 @@
+@model List<ProgrammeCategory>
+@{
+    ViewData["Title"] = "Programme categories";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Programme categories</h1>
+    <a class="btn btn-outline-brand btn-sm" asp-action="Index">Back to programmes</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="panel">
+            <div class="table-responsive">
+                <table class="table table-ga align-middle mb-0">
+                    <thead><tr><th scope="col">Name</th><th scope="col">Description</th><th scope="col">Programmes</th><th scope="col" class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                        @foreach (var category in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold small">@category.Name</td>
+                                <td class="small text-muted">@(category.Description ?? "—")</td>
+                                <td class="small">@category.Programmes.Count</td>
+                                <td class="text-end text-nowrap">
+                                    <button class="btn btn-sm btn-outline-brand" type="button"
+                                            data-category-id="@category.Id"
+                                            data-category-name="@category.Name"
+                                            data-category-description="@category.Description">Edit</button>
+                                    <form asp-action="DeleteCategory" asp-route-id="@category.Id" method="post" class="d-inline"
+                                          data-confirm="Permanently delete this category? Categories still used by programmes cannot be deleted.">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any())
+                        {
+                            <tr><td colspan="4" class="text-muted">No categories yet.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel">
+            <div class="panel-head"><h2 class="h5 mb-0">Add or update a category</h2></div>
+            <div class="panel-body">
+                <form asp-action="SaveCategory" method="post" id="categoryForm">
+                    <input type="hidden" name="Id" id="categoryId" value="0" />
+                    <div class="mb-3">
+                        <label class="form-label" for="categoryName">Name</label>
+                        <input class="form-control" id="categoryName" name="Name" required minlength="3" maxlength="80" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="categoryDescription">Description</label>
+                        <textarea class="form-control" id="categoryDescription" name="Description" rows="3" maxlength="300"></textarea>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-brand flex-grow-1" type="submit">Save category</button>
+                        <button class="btn btn-outline-brand" type="button" id="categoryReset">Clear</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll("[data-category-id]").forEach(function (button) {
+            button.addEventListener("click", function () {
+                document.getElementById("categoryId").value = button.getAttribute("data-category-id");
+                document.getElementById("categoryName").value = button.getAttribute("data-category-name") || "";
+                document.getElementById("categoryDescription").value = button.getAttribute("data-category-description") || "";
+                document.getElementById("categoryName").focus();
+            });
+        });
+        document.getElementById("categoryReset").addEventListener("click", function () {
+            document.getElementById("categoryId").value = "0";
+            document.getElementById("categoryName").value = "";
+            document.getElementById("categoryDescription").value = "";
+        });
+    </script>
+}

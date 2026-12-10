@@ -1,0 +1,76 @@
+﻿@{
+    ViewData["Title"] = "Help centre";
+    var faqs = new (string Question, string Answer)[]
+    {
+        ("How do I make a donation?",
+         "Choose a cause, select “Donate”, enter the amount and your details, then confirm. You can donate as a guest or while signed in. The payment screen is a simulation for this academic project, so no real money is taken."),
+        ("Can I donate without creating an account?",
+         "Yes. Guest donations are supported, and the confirmation page shows a unique reference you can save. Creating a free account lets you keep a permanent history of your donations."),
+        ("Is my payment information stored?",
+         "No. The payment gateway is simulated and never asks for or stores card numbers, expiry dates or CVV codes. Only the donation amount, cause, donor details and result are recorded."),
+        ("How do I register interest in a programme?",
+         "Sign in as a member, open the programme and use the “Register your interest” form. The programme team can see your message and will contact you. Duplicate registrations for the same programme are prevented."),
+        ("How do I reset my password?",
+         "Open your profile while signed in and use “Change password”. If you signed up with Google you will see “Set password” instead, which lets you create a password once; after that “Change password” appears. If you cannot sign in, please contact the Give-AID administrator through the contact form."),
+        ("Where can I see my donation history?",
+         "Open your dashboard and choose “My donations”, or use the “My donations” link in your account menu. Administrators can see all donations but cannot change your transaction records."),
+        ("How do I ask a question or raise a concern?",
+         "Signed-in members can submit a query from “My queries” in the dashboard and read the administrator's reply there. Anyone can use the contact form for general enquiries."),
+        ("What happens after I respond to an invitation?",
+         "Your response is saved against your account and the organising team can see whether you accepted or declined. You can respond to a broadcast invitation once it becomes your personal copy.")
+    };
+}
+
+<section class="section-sm section-alt">
+    <div class="container">
+        <span class="eyebrow">Support</span>
+        <h1>Help centre</h1>
+        <p class="lead mb-0">Answers to the questions we are asked most often. If yours is not here, contact us.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="accordion" id="faqAccordion">
+                    @for (var i = 0; i < faqs.Length; i++)
+                    {
+                        var item = faqs[i];
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="heading-@i">
+                                <button class="accordion-button @(i == 0 ? "" : "collapsed")" type="button"
+                                        data-bs-toggle="collapse" data-bs-target="#faq-@i"
+                                        aria-expanded="@(i == 0 ? "true" : "false")" aria-controls="faq-@i">
+                                    @item.Question
+                                </button>
+                            </h2>
+                            <div id="faq-@i" class="accordion-collapse collapse @(i == 0 ? "show" : "")"
+                                 aria-labelledby="heading-@i" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">@item.Answer</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="panel mb-4">
+                    <div class="panel-head"><h2 class="h5 mb-0">Still need help?</h2></div>
+                    <div class="panel-body small">
+                        <p><i class="bi bi-envelope me-2"></i>giveaid.official0@gmail.com</p>
+                        <p><i class="bi bi-telephone me-2"></i>+92 21 3575 0000</p>
+                        <p class="mb-3"><i class="bi bi-clock me-2"></i>Monday to Friday, 09:00–17:00</p>
+                        <a class="btn btn-brand w-100" asp-controller="Contact" asp-action="Index">Contact us</a>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-body">
+                        <h2 class="h6">Member queries</h2>
+                        <p class="small mb-2">Signed-in members can open a tracked query and receive a reply in the dashboard.</p>
+                        <a class="btn btn-outline-brand btn-sm w-100" asp-controller="Dashboard" asp-action="Queries">Go to my queries</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

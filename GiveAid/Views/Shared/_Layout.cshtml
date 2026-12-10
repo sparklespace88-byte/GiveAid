@@ -1,0 +1,155 @@
+﻿@using System.Security.Claims
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole(Roles.Admin);
+    var displayName = User.FindFirstValue(ClaimTypes.GivenName) ?? User.Identity?.Name ?? "Account";
+    var initials = string.Concat(displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpper(p[0])));
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
+    string Active(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Give-AID</title>
+    <meta name="description" content="@(ViewData["Description"] ?? "Give-AID connects compassionate donors with locally led programmes for children, women, youth, people with disabilities and older people.")" />
+    <link rel="icon" type="image/webp" href="~/images/give-aid-icon.webp" />
+    <link rel="apple-touch-icon" href="~/images/give-aid-icon.webp" />
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg py-2" aria-label="Main navigation">
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-logo">
+                        <img src="~/images/give-aid-logo.webp" alt="Give-AID — Donate, Support, Change Lives" width="157" height="56" />
+                    </span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav site-nav mx-lg-auto align-items-lg-center">
+                        <li class="nav-item"><a class="nav-link @Active("Home")" asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Causes")" asp-controller="Causes" asp-action="Index">Causes</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Programmes")" asp-controller="Programmes" asp-action="Index">Programmes</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Ngos")" asp-controller="Ngos" asp-action="Index">NGOs</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Partners")" asp-controller="Partners" asp-action="Index">Partners</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Gallery")" asp-controller="Gallery" asp-action="Index">Gallery</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("About")" asp-controller="About" asp-action="Index">About</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Help")" asp-controller="Help" asp-action="Index">Help</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Contact")" asp-controller="Contact" asp-action="Index">Contact</a></li>
+                    </ul>
+                    <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0 flex-wrap">
+                        @if (isAuthenticated)
+                        {
+                            <div class="dropdown">
+                                <button class="user-pill dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="avatar-circle" aria-hidden="true">@initials</span>
+                                    <span>@displayName</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                    @if (isAdmin)
+                                    {
+                                        <li><a class="dropdown-item" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2 me-2"></i>Admin panel</a></li>
+                                    }
+                                    else
+                                    {
+                                        <li><a class="dropdown-item" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid me-2"></i>My dashboard</a></li>
+                                    }
+                                    <li><a class="dropdown-item" asp-controller="Donations" asp-action="History"><i class="bi bi-receipt me-2"></i>My donations</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="bi bi-person me-2"></i>Profile</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="px-0">
+                                            <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right me-2"></i>Log out</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                        else
+                        {
+                            <a class="btn btn-outline-brand btn-sm px-3" asp-controller="Account" asp-action="Login">Log in</a>
+                            <a class="btn btn-brand btn-sm px-3" asp-controller="Account" asp-action="Register">Join us</a>
+                        }
+                        @if (!isAdmin)
+                        {
+                            <a class="btn btn-brand btn-sm px-3" asp-controller="Donations" asp-action="Create">
+                                <i class="bi bi-heart-fill me-1"></i>Donate
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <partial name="_Flash" />
+
+    <main id="main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <a class="navbar-brand footer-brand mb-3" asp-controller="Home" asp-action="Index">
+                        <span class="brand-chip">
+                            <span class="brand-logo">
+                                <img src="~/images/give-aid-logo.webp" alt="Give-AID — Donate, Support, Change Lives" width="157" height="56" />
+                            </span>
+                        </span>
+                    </a>
+                    <p class="small">Give-AID is a non-profit organisation channelling transparent, accountable support into locally led education, health, dignity and livelihood programmes.</p>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h4>Explore</h4>
+                    <ul class="footer-links">
+                        <li><a asp-controller="Causes" asp-action="Index">Our causes</a></li>
+                        <li><a asp-controller="Programmes" asp-action="Index">Programmes</a></li>
+                        <li><a asp-controller="Ngos" asp-action="Index">Partner NGOs</a></li>
+                        <li><a asp-controller="Gallery" asp-action="Index">Gallery</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h4>Support</h4>
+                    <ul class="footer-links">
+                        <li><a asp-controller="Help" asp-action="Index">Help centre</a></li>
+                        <li><a asp-controller="Contact" asp-action="Index">Contact us</a></li>
+                        @if (!isAdmin)
+                        {
+                            <li><a asp-controller="Donations" asp-action="Create">Make a donation</a></li>
+                        }
+                        <li><a asp-controller="Account" asp-action="Login">Member login</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4">
+                    <h4>Stay in touch</h4>
+                    <p class="small mb-2"><i class="bi bi-geo-alt me-2"></i>12-C, DHA Phase 6, Karachi, Pakistan</p>
+                    <p class="small mb-2"><i class="bi bi-envelope me-2"></i>giveaid.official0@gmail.com</p>
+                    <p class="small mb-3"><i class="bi bi-telephone me-2"></i>+92 21 3575 0000</p>
+                    <p class="small mb-0">Registered non-profit · All donations are recorded in our public ledger of programmes and outcomes.</p>
+                </div>
+            </div>
+            <div class="footer-bottom d-flex flex-wrap justify-content-between gap-2">
+                <span>&copy; <span id="footerYear">2026</span> Give-AID. All rights reserved.</span>
+                <span>Academic demonstration project · Payments are simulated, no real money is processed.</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

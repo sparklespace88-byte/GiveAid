@@ -1,0 +1,40 @@
+@model ContactMessage
+@{
+    ViewData["Title"] = "Message details";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">@Model.Subject</h1>
+    <a class="btn btn-outline-brand btn-sm" asp-action="Index">Back to messages</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="panel">
+            <div class="panel-body">
+                <div class="d-flex justify-content-between small text-muted mb-3">
+                    <span>From <strong>@Model.FullName</strong> &lt;@Model.Email&gt;</span>
+                    <span>@Model.CreatedAt.ToLocalTime().ToString("f")</span>
+                </div>
+                <p class="mb-0" style="white-space:pre-line">@Model.Message</p>
+            </div>
+        </div>
+        <a class="btn btn-brand mt-3" href="mailto:@Model.Email?subject=RE: @Model.Subject">Reply by email</a>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel">
+            <div class="panel-head"><h2 class="h5 mb-0">Internal notes</h2></div>
+            <div class="panel-body">
+                <form asp-action="SaveNotes" asp-route-id="@Model.Id" method="post">
+                    <div class="mb-3">
+                        <label class="form-label" for="adminNotes">Notes (not visible to the sender)</label>
+                        <textarea class="form-control" id="adminNotes" name="adminNotes" rows="5" maxlength="1000">@Model.AdminNotes</textarea>
+                    </div>
+                    <button class="btn btn-brand w-100" type="submit">Save note</button>
+                </form>
+                <hr />
+                <p class="small text-muted mb-0">State: <strong>@(Model.IsRead ? "Read" : "Unread")</strong>. Opening a message marks it as read.</p>
+            </div>
+        </div>
+    </div>
+</div>

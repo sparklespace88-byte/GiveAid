@@ -1,0 +1,92 @@
+@model AdminQueryReplyViewModel
+@{
+    ViewData["Title"] = "Query details";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">@Model.Subject</h1>
+    <a class="btn btn-outline-brand btn-sm" asp-action="Index">Back to queries</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="panel mb-3">
+            <div class="panel-body">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div class="small">
+                        <strong>@Model.MemberName</strong><br />
+                        <span class="text-muted">@Model.MemberEmail</span>
+                    </div>
+                    <span class="pill">@Model.Status</span>
+                </div>
+                <p class="small text-muted mt-2 mb-2">Submitted @Model.CreatedAt.ToLocalTime().ToString("f")</p>
+                <p class="mb-0" style="white-space:pre-line">@Model.Message</p>
+            </div>
+        </div>
+
+        <h2 class="h5 mb-3">Conversation</h2>
+        @if (!Model.Replies.Any())
+        {
+            <div class="panel mb-3"><div class="panel-body small text-muted">No reply has been sent yet.</div></div>
+        }
+        else
+        {
+            foreach (var reply in Model.Replies)
+            {
+                <div class="panel mb-2">
+                    <div class="panel-body">
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <strong>@(reply.AdminUser?.FullName ?? "Administrator")</strong>
+                            <span>@reply.CreatedAt.ToLocalTime().ToString("d MMM yyyy, HH:mm")</span>
+                        </div>
+                        <p class="mb-0 small" style="white-space:pre-line">@reply.Message</p>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+    <div class="col-lg-5">
+        <div class="panel mb-3">
+            <div class="panel-head"><h2 class="h5 mb-0">Reply to member</h2></div>
+            <div class="panel-body">
+                <form asp-action="Reply" method="post" data-loading>
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+                    <input type="hidden" asp-for="QueryId" />
+                    <div class="mb-3">
+                        <label asp-for="ReplyMessage" class="form-label"></label>
+                        <textarea asp-for="ReplyMessage" class="form-control" rows="6" maxlength="2000"></textarea>
+                        <span asp-validation-for="ReplyMessage" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="NewStatus" class="form-label"></label>
+                        <select asp-for="NewStatus" class="form-select">
+                            @foreach (var item in QueryStatuses.All)
+                            {
+                                <option value="@item">@item</option>
+                            }
+                        </select>
+                    </div>
+                    <button class="btn btn-brand w-100" type="submit">Send reply</button>
+                </form>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="panel-head"><h2 class="h5 mb-0">Status</h2></div>
+            <div class="panel-body">
+                <form asp-action="ChangeStatus" asp-route-id="@Model.QueryId" method="post" class="d-flex gap-2">
+                    <select name="status" class="form-select">
+                        @foreach (var item in QueryStatuses.All)
+                        {
+                            <option value="@item" selected="@(item == Model.Status)">@item</option>
+                        }
+                    </select>
+                    <button class="btn btn-outline-brand" type="submit">Save</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

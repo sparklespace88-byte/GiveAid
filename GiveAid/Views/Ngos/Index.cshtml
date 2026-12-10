@@ -1,0 +1,53 @@
+@model List<Ngo>
+@{
+    ViewData["Title"] = "Partner NGOs";
+}
+
+<section class="section-sm section-alt">
+    <div class="container">
+        <span class="eyebrow">Local leadership</span>
+        <h1>Partner NGOs</h1>
+        <p class="lead mb-0" style="max-width:760px">We fund and support established community organisations. Each partner is vetted, reports quarterly and leads delivery in its own community.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <i class="bi bi-building"></i>
+                <h2 class="h5">No partner organisations are listed yet</h2>
+                <p>Please check back soon.</p>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var ngo in Model)
+                {
+                    <div class="col-md-6">
+                        <article class="panel h-100">
+                            <div class="panel-body">
+                                <div class="d-flex gap-3">
+                                    <span class="icon-tile flex-shrink-0"><i class="bi bi-building"></i></span>
+                                    <div>
+                                        <h2 class="h5 mb-1"><a asp-action="Details" asp-route-id="@ngo.Id">@ngo.Name</a></h2>
+                                        <p class="small text-muted mb-2">
+                                            <i class="bi bi-geo-alt me-1"></i>@(ngo.Address ?? "Location not published")
+                                        </p>
+                                        <p class="small">@(ngo.Description.Length > 220 ? ngo.Description[..220] + "…" : ngo.Description)</p>
+                                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                                            <span class="badge-soft">@ngo.Programmes.Count programme@(ngo.Programmes.Count == 1 ? "" : "s")</span>
+                                            <a class="btn btn-outline-brand btn-sm" asp-action="Details" asp-route-id="@ngo.Id">Read more</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

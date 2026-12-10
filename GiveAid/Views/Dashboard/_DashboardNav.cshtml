@@ -1,0 +1,12 @@
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+    string Active(string name) => string.Equals(action, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+<div class="pill-list mb-4">
+    <a class="pill @Active("Index")" asp-action="Index"><i class="bi bi-grid me-1"></i>Overview</a>
+    <a class="pill @Active("Donations")" asp-action="Donations"><i class="bi bi-receipt me-1"></i>Donations</a>
+    <a class="pill @Active("Interests")" asp-action="Interests"><i class="bi bi-people me-1"></i>Interests</a>
+    <a class="pill @Active("Queries")" asp-action="Queries"><i class="bi bi-chat-dots me-1"></i>Queries</a>
+    <a class="pill @Active("Invitations")" asp-action="Invitations"><i class="bi bi-envelope me-1"></i>Invitations</a>
+    <a class="pill" asp-controller="Account" asp-action="Profile"><i class="bi bi-person me-1"></i>Profile</a>
+</div>

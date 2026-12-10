@@ -1,0 +1,80 @@
+@model Donation
+@{
+    ViewData["Title"] = Model.Status == DonationStatuses.Succeeded ? "Donation confirmed" : "Donation receipt";
+    var succeeded = Model.Status == DonationStatuses.Succeeded;
+}
+
+<section class="section">
+    <div class="container" style="max-width:760px">
+        <div class="text-center mb-4">
+            @if (succeeded)
+            {
+                <span class="icon-tile mx-auto mb-3"><i class="bi bi-check-lg"></i></span>
+                <h1 class="h2">Thank you, @Model.DonorName.Split(' ')[0]!</h1>
+                <p class="text-muted">Your simulated donation was approved and recorded against <strong>@Model.Cause.Title</strong>.</p>
+            }
+            else if (Model.Status == DonationStatuses.Failed)
+            {
+                <span class="icon-tile mx-auto mb-3"><i class="bi bi-x-lg"></i></span>
+                <h1 class="h2">Payment was not completed</h1>
+                <p class="text-muted">The simulated gateway declined this transaction. No money was taken. You can try again.</p>
+            }
+            else
+            {
+                <span class="icon-tile mx-auto mb-3"><i class="bi bi-hourglass-split"></i></span>
+                <h1 class="h2">Donation awaiting payment</h1>
+                <p class="text-muted">This donation has not been paid yet.</p>
+            }
+        </div>
+
+        <div class="receipt-box">
+            <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+                <div>
+                    <div class="small text-muted">Reference</div>
+                    <div class="fw-semibold">@Model.Reference</div>
+                </div>
+                <div class="text-end">
+                    <div class="small text-muted">Amount</div>
+                    <div class="h4 mb-0">$@Model.Amount.ToString("N2")</div>
+                </div>
+            </div>
+            <dl class="row small mb-0">
+                <dt class="col-5">Status</dt><dd class="col-7"><span class="pill">@Model.Status</span></dd>
+                <dt class="col-5">Cause</dt><dd class="col-7">@Model.Cause.Title</dd>
+                <dt class="col-5">Donor</dt><dd class="col-7">@Model.DonorName</dd>
+                <dt class="col-5">Email</dt><dd class="col-7">@Model.DonorEmail</dd>
+                <dt class="col-5">Date</dt><dd class="col-7">@Model.CreatedAt.ToLocalTime().ToString("f")</dd>
+                <dt class="col-5">Payment method</dt><dd class="col-7">@(Model.Transaction?.PaymentMethod ?? "Simulated card")</dd>
+                @if (Model.Transaction is not null)
+                {
+                    <dt class="col-5">Gateway reference</dt><dd class="col-7">@Model.Transaction.ProviderReference</dd>
+                }
+                @if (!string.IsNullOrEmpty(Model.Message))
+                {
+                    <dt class="col-5">Message</dt><dd class="col-7">@Model.Message</dd>
+                }
+            </dl>
+        </div>
+
+        <p class="small text-muted mt-3">
+            Keep this reference for your records. Signed-in members can see every donation under
+            <a asp-action="History">my donations</a>.
+        </p>
+
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            @if (succeeded)
+            {
+                <a class="btn btn-brand" asp-controller="Causes" asp-action="Index">Support another cause</a>
+            }
+            else if (Model.Status == DonationStatuses.Pending)
+            {
+                <a class="btn btn-brand" asp-action="Pay" asp-route-id="@Model.Id" asp-route-reference="@Model.Reference">Complete payment</a>
+            }
+            else
+            {
+                <a class="btn btn-brand" asp-action="Create" asp-route-causeId="@Model.CauseId">Try again</a>
+            }
+            <a class="btn btn-outline-brand" asp-controller="Home" asp-action="Index">Back to home</a>
+        </div>
+    </div>
+</section>

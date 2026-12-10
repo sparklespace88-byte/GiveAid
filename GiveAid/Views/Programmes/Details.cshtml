@@ -1,0 +1,90 @@
+@model Programme
+@{
+    ViewData["Title"] = Model.Title;
+    var hasExpressedInterest = ViewBag.HasExpressedInterest is true;
+    var interestCount = ViewBag.InterestCount is int count ? count : 0;
+}
+
+<section class="section">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Programmes</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+            </ol>
+        </nav>
+
+        <div class="row g-5">
+            <div class="col-lg-8">
+                <img class="detail-media mb-4" src="@(Model.ImagePath ?? "/images/gallery-outreach.jpg")" alt="@Model.Title" />
+                <div class="d-flex gap-2 mb-2">
+                    <span class="badge-soft">@Model.Category.Name</span>
+                    <span class="pill">@Model.Status</span>
+                </div>
+                <h1>@Model.Title</h1>
+                <p class="text-muted"><i class="bi bi-geo-alt me-1"></i>@Model.Location</p>
+                <p style="white-space:pre-line">@Model.Description</p>
+
+                <h2 class="h5 mt-4">Delivery partner</h2>
+                @if (Model.Ngo is not null)
+                {
+                    <p class="mb-1"><a asp-controller="Ngos" asp-action="Details" asp-route-id="@Model.Ngo.Id">@Model.Ngo.Name</a></p>
+                    <p class="small text-muted">@Model.Ngo.Description</p>
+                }
+                else
+                {
+                    <p class="text-muted">Delivered directly by the Give-AID programme team.</p>
+                }
+            </div>
+            <div class="col-lg-4">
+                <div class="panel mb-4">
+                    <div class="panel-head"><h2 class="h5 mb-0">Programme details</h2></div>
+                    <div class="panel-body">
+                        <dl class="row small mb-0">
+                            <dt class="col-5">Status</dt><dd class="col-7">@Model.Status</dd>
+                            <dt class="col-5">Starts</dt><dd class="col-7">@Model.StartDate.ToString("d MMM yyyy")</dd>
+                            <dt class="col-5">Ends</dt><dd class="col-7">@Model.EndDate.ToString("d MMM yyyy")</dd>
+                            <dt class="col-5">Location</dt><dd class="col-7">@Model.Location</dd>
+                            <dt class="col-5">Interested</dt><dd class="col-7">@interestCount member@(interestCount == 1 ? "" : "s")</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head"><h2 class="h5 mb-0">Register your interest</h2></div>
+                    <div class="panel-body">
+                        @if (hasExpressedInterest)
+                        {
+                            <div class="flash">
+                                <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                                <div>You have already registered interest in this programme. The team can see your details and will contact you.</div>
+                            </div>
+                        }
+                        else if (User.Identity?.IsAuthenticated == true && User.IsInRole(Roles.Member))
+                        {
+                            <p class="small">Tell the programme team how you would like to help. Registration is free and does not commit you to anything yet.</p>
+                            <form asp-action="RegisterInterest" asp-route-id="@Model.Id" method="post">
+                                <div class="mb-3">
+                                    <label class="form-label" for="message">Message (optional)</label>
+                                    <textarea class="form-control" id="message" name="message" rows="3" maxlength="500" placeholder="I would like to volunteer as a tutor…"></textarea>
+                                </div>
+                                <button class="btn btn-brand w-100" type="submit">Register interest</button>
+                            </form>
+                        }
+                        else if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <p class="small mb-0">Interest registration is available to member accounts. You are signed in as an administrator.</p>
+                        }
+                        else
+                        {
+                            <p class="small">Create a free member account to register your interest, receive updates and track your donations.</p>
+                            <a class="btn btn-brand w-100" asp-controller="Account" asp-action="Register">Join Give-AID</a>
+                            <a class="btn btn-outline-brand w-100 mt-2" asp-controller="Account" asp-action="Login">I already have an account</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

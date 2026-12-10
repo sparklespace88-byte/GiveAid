@@ -1,0 +1,183 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="kpi h-100">
+            <span class="kpi-icon"><i class="bi bi-people"></i></span>
+            <div class="kpi-label">Members</div>
+            <div class="kpi-value">@Model.TotalMembers</div>
+            <div class="small text-muted">@Model.ActiveMembers active</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="kpi h-100">
+            <span class="kpi-icon"><i class="bi bi-cash-coin"></i></span>
+            <div class="kpi-label">Donations received</div>
+            <div class="kpi-value">$@Model.TotalDonationAmount.ToString("N0")</div>
+            <div class="small text-muted">@Model.SuccessfulDonations successful of @Model.TotalDonations</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="kpi h-100">
+            <span class="kpi-icon"><i class="bi bi-chat-dots"></i></span>
+            <div class="kpi-label">Open queries</div>
+            <div class="kpi-value">@Model.PendingQueries</div>
+            <div class="small text-muted">@Model.UnreadMessages unread messages</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="kpi h-100">
+            <span class="kpi-icon"><i class="bi bi-calendar-event"></i></span>
+            <div class="kpi-label">Programmes</div>
+            <div class="kpi-value">@Model.TotalProgrammes</div>
+            <div class="small text-muted">@Model.PendingInterests pending interests</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="panel h-100">
+            <div class="panel-head"><h2 class="h5 mb-0">Donations, last six months</h2></div>
+            <div class="panel-body">
+                <div class="chart-wrap">
+                    <div class="chart-bars" data-values="@string.Join(",", Model.MonthAmounts)" data-labels="@string.Join(",", Model.MonthLabels)"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="panel h-100">
+            <div class="panel-head"><h2 class="h5 mb-0">Donations by cause category</h2></div>
+            <div class="panel-body">
+                @if (Model.CategoryLabels.Any())
+                {
+                    var max = Model.CategoryAmounts.DefaultIfEmpty(1).Max();
+                    foreach (var item in Model.CategoryLabels.Select((label, i) => new { label, amount = Model.CategoryAmounts[i] }))
+                    {
+                        <div class="progress-meta">
+                            <span class="small">@item.label</span>
+                            <span class="small">$@item.amount.ToString("N0")</span>
+                        </div>
+                        <div class="progress-track mb-2">
+                            <div class="progress-fill" data-progress="@(max <= 0 ? 0 : Math.Round(item.amount / max * 100, 1))"></div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted small mb-0">No successful donations recorded yet.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="panel h-100">
+            <div class="panel-head d-flex justify-content-between">
+                <h2 class="h5 mb-0">Recent donations</h2>
+                <a class="small" asp-controller="Donations" asp-action="Index">Manage all</a>
+            </div>
+            <div class="panel-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-ga align-middle mb-0">
+                        <thead><tr><th scope="col">Donor</th><th scope="col">Cause</th><th scope="col" class="text-end">Amount</th><th scope="col">Status</th></tr></thead>
+                        <tbody>
+                            @foreach (var donation in Model.RecentDonations)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="small fw-semibold">@donation.DonorName</div>
+                                        <div class="small text-muted">@donation.CreatedAt.ToLocalTime().ToString("d MMM")</div>
+                                    </td>
+                                    <td class="small">@donation.Cause.Title</td>
+                                    <td class="text-end small">$@donation.Amount.ToString("N0")</td>
+                                    <td><span class="pill">@donation.Status</span></td>
+                                </tr>
+                            }
+                            @if (!Model.RecentDonations.Any())
+                            {
+                                <tr><td colspan="4" class="text-muted small">No donations recorded yet.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel mb-4">
+            <div class="panel-head d-flex justify-content-between">
+                <h2 class="h5 mb-0">Queries awaiting action</h2>
+                <a class="small" asp-controller="Queries" asp-action="Index">All queries</a>
+            </div>
+            <div class="panel-body small">
+                @if (!Model.PendingQueryList.Any())
+                {
+                    <p class="text-muted mb-0">Nothing outstanding. Good work.</p>
+                }
+                else
+                {
+                    foreach (var query in Model.PendingQueryList)
+                    {
+                        <div class="d-flex justify-content-between gap-2 mb-2">
+                            <a asp-controller="Queries" asp-action="Details" asp-route-id="@query.Id">@query.Subject</a>
+                            <span class="text-muted">@query.User.FullName.Split(' ')[0]</span>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+        <div class="panel">
+            <div class="panel-head d-flex justify-content-between">
+                <h2 class="h5 mb-0">Newest members</h2>
+                <a class="small" asp-controller="Members" asp-action="Index">All members</a>
+            </div>
+            <div class="panel-body small">
+                @foreach (var member in Model.RecentMembers)
+                {
+                    <div class="d-flex justify-content-between gap-2 mb-2">
+                        <a asp-controller="Members" asp-action="Details" asp-route-id="@member.Id">@member.FullName</a>
+                        <span class="text-muted">@member.CreatedAt.ToLocalTime().ToString("d MMM")</span>
+                    </div>
+                }
+                @if (!Model.RecentMembers.Any())
+                {
+                    <p class="text-muted mb-0">No member accounts yet.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-6 col-md-3">
+        <a class="panel panel-body d-block text-decoration-none" asp-controller="Causes" asp-action="Index">
+            <div class="small text-muted">Active causes</div>
+            <div class="h4 mb-0">@Model.ActiveCauses</div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a class="panel panel-body d-block text-decoration-none" asp-controller="Ngos" asp-action="Index">
+            <div class="small text-muted">Active NGOs</div>
+            <div class="h4 mb-0">@Model.ActiveNgos</div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a class="panel panel-body d-block text-decoration-none" asp-controller="Partners" asp-action="Index">
+            <div class="small text-muted">Partners</div>
+            <div class="h4 mb-0">@Model.TotalPartners</div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a class="panel panel-body d-block text-decoration-none" asp-controller="Gallery" asp-action="Index">
+            <div class="small text-muted">Gallery items</div>
+            <div class="h4 mb-0">@Model.GalleryItems</div>
+        </a>
+    </div>
+</div>

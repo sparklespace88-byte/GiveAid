@@ -1,0 +1,137 @@
+@model MemberDashboardViewModel
+@{
+    ViewData["Title"] = "My dashboard";
+}
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Member area</span>
+                <h1>Welcome back</h1>
+            </div>
+            <a class="btn btn-brand" asp-controller="Donations" asp-action="Create">Make a donation</a>
+        </div>
+
+        <partial name="_DashboardNav" />
+
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="kpi h-100">
+                    <span class="kpi-icon"><i class="bi bi-cash-coin"></i></span>
+                    <div class="kpi-label">Total donated</div>
+                    <div class="kpi-value">$@Model.TotalDonated.ToString("N0")</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="kpi h-100">
+                    <span class="kpi-icon"><i class="bi bi-receipt"></i></span>
+                    <div class="kpi-label">Successful donations</div>
+                    <div class="kpi-value">@Model.DonationCount</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="kpi h-100">
+                    <span class="kpi-icon"><i class="bi bi-people"></i></span>
+                    <div class="kpi-label">Programme interests</div>
+                    <div class="kpi-value">@Model.InterestCount</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="kpi h-100">
+                    <span class="kpi-icon"><i class="bi bi-chat-dots"></i></span>
+                    <div class="kpi-label">Open queries</div>
+                    <div class="kpi-value">@Model.PendingQueryCount</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="panel h-100">
+                    <div class="panel-head d-flex justify-content-between align-items-center">
+                        <h2 class="h5 mb-0">Recent donations</h2>
+                        <a class="small" asp-action="Donations">See all</a>
+                    </div>
+                    <div class="panel-body">
+                        @if (!Model.RecentDonations.Any())
+                        {
+                            <p class="text-muted small mb-0">You have not donated yet. <a asp-controller="Donations" asp-action="Create">Support a cause</a>.</p>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-ga align-middle mb-0">
+                                    <thead>
+                                        <tr><th scope="col">Date</th><th scope="col">Cause</th><th scope="col" class="text-end">Amount</th><th scope="col">Status</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var donation in Model.RecentDonations)
+                                        {
+                                            <tr>
+                                                <td class="small">@donation.CreatedAt.ToLocalTime().ToString("d MMM yyyy")</td>
+                                                <td>@donation.Cause.Title</td>
+                                                <td class="text-end">$@donation.Amount.ToString("N0")</td>
+                                                <td><span class="pill">@donation.Status</span></td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="panel mb-4">
+                    <div class="panel-head d-flex justify-content-between align-items-center">
+                        <h2 class="h5 mb-0">Upcoming invitations</h2>
+                        <a class="small" asp-action="Invitations">All</a>
+                    </div>
+                    <div class="panel-body">
+                        @if (!Model.Invitations.Any())
+                        {
+                            <p class="text-muted small mb-0">No invitations right now.</p>
+                        }
+                        else
+                        {
+                            foreach (var invitation in Model.Invitations.Take(3))
+                            {
+                                <div class="d-flex gap-3 mb-3">
+                                    <span class="icon-tile flex-shrink-0"><i class="bi bi-calendar-event"></i></span>
+                                    <div>
+                                        <div class="fw-semibold small">@invitation.Title</div>
+                                        <div class="small text-muted">@invitation.EventDate.ToLocalTime().ToString("d MMM yyyy, HH:mm")</div>
+                                        <span class="pill mt-1">@invitation.Status</span>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head d-flex justify-content-between align-items-center">
+                        <h2 class="h5 mb-0">Programme interests</h2>
+                        <a class="small" asp-action="Interests">All</a>
+                    </div>
+                    <div class="panel-body small">
+                        @if (!Model.Interests.Any())
+                        {
+                            <p class="text-muted mb-0">You have not registered interest in a programme yet. <a asp-controller="Programmes" asp-action="Index">Browse programmes</a>.</p>
+                        }
+                        else
+                        {
+                            foreach (var interest in Model.Interests.Take(3))
+                            {
+                                <div class="d-flex justify-content-between gap-2 mb-2">
+                                    <a asp-controller="Programmes" asp-action="Details" asp-route-id="@interest.ProgrammeId">@interest.Programme.Title</a>
+                                    <span class="pill">@interest.Status</span>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

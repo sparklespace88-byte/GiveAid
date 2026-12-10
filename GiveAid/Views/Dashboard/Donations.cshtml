@@ -1,0 +1,62 @@
+@model List<Donation>
+@{
+    ViewData["Title"] = "My donations";
+    var total = Model.Where(d => d.Status == DonationStatuses.Succeeded).Sum(d => d.Amount);
+}
+
+<section class="section">
+    <div class="container">
+        <span class="eyebrow">Member area</span>
+        <h1>My donations</h1>
+        <partial name="_DashboardNav" />
+
+        <div class="stat-band mb-4">
+            <div class="stat-item">
+                <span class="stat-value">$@total.ToString("N2")</span>
+                <span class="stat-label">Total donated</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">@Model.Count(d => d.Status == DonationStatuses.Succeeded)</span>
+                <span class="stat-label">Successful</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">@Model.Count</span>
+                <span class="stat-label">All records</span>
+            </div>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <i class="bi bi-receipt"></i>
+                <h2 class="h5">No donations yet</h2>
+                <a class="btn btn-brand" asp-controller="Donations" asp-action="Create">Make a donation</a>
+            </div>
+        }
+        else
+        {
+            <div class="panel">
+                <div class="table-responsive">
+                    <table class="table table-ga align-middle mb-0">
+                        <thead>
+                            <tr><th scope="col">Date</th><th scope="col">Cause</th><th scope="col">Reference</th><th scope="col" class="text-end">Amount</th><th scope="col">Status</th><th scope="col"></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var donation in Model)
+                            {
+                                <tr>
+                                    <td class="small">@donation.CreatedAt.ToLocalTime().ToString("d MMM yyyy")</td>
+                                    <td>@donation.Cause.Title</td>
+                                    <td class="small"><code>@donation.Reference</code></td>
+                                    <td class="text-end">$@donation.Amount.ToString("N2")</td>
+                                    <td><span class="pill">@donation.Status</span></td>
+                                    <td class="text-end"><a class="btn btn-sm btn-outline-brand" asp-controller="Donations" asp-action="Details" asp-route-id="@donation.Id">View</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+</section>

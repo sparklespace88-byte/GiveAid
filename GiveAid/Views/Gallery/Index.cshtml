@@ -1,0 +1,50 @@
+@model List<GalleryItem>
+@{
+    ViewData["Title"] = "Gallery";
+    var categories = ViewBag.Categories as List<string> ?? new List<string>();
+    var selected = ViewBag.Category as string;
+}
+
+<section class="section-sm section-alt">
+    <div class="container">
+        <span class="eyebrow">From the field</span>
+        <h1>Gallery</h1>
+        <p class="lead mb-0">Photographs from distributions, training sessions and community events. Select an image to view it larger.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        @if (categories.Any())
+        {
+            <div class="pill-list mb-4">
+                <a class="pill @(string.IsNullOrEmpty(selected) ? "active" : "")" asp-action="Index">All</a>
+                @foreach (var category in categories)
+                {
+                    <a class="pill @(category == selected ? "active" : "")" asp-action="Index" asp-route-category="@category">@category</a>
+                }
+            </div>
+        }
+
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <i class="bi bi-images"></i>
+                <h2 class="h5">No photographs in this category yet</h2>
+                <a class="btn btn-brand" asp-action="Index">Show all photographs</a>
+            </div>
+        }
+        else
+        {
+            <div class="gallery-grid">
+                @foreach (var item in Model)
+                {
+                    <a class="gallery-item" href="@item.ImagePath" data-lightbox data-caption="@item.Caption">
+                        <img src="@item.ImagePath" alt="@item.Title" loading="lazy" />
+                        <span class="gallery-caption">@item.Title</span>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</section>

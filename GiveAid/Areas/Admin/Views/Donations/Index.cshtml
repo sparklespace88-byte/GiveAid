@@ -1,0 +1,87 @@
+@model PagedList<Donation>
+@{
+    ViewData["Title"] = "Manage donations";
+    var search = ViewBag.Search as string;
+    var status = ViewBag.Status as string;
+    var causeId = ViewBag.CauseId as int?;
+    var statuses = ViewBag.Statuses as string[] ?? DonationStatuses.All;
+    var causes = ViewBag.Causes as List<DonationCause> ?? new List<DonationCause>();
+}
+
+<p class="text-muted">@Model.TotalCount donation record@(Model.TotalCount == 1 ? "" : "s") shown. Totals on this page: $@Model.Sum(d => d.Amount).ToString("N2").</p>
+
+<form method="get" class="panel mb-3">
+    <div class="panel-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label" for="search">Search</label>
+                <input class="form-control" id="search" name="search" value="@search" placeholder="Donor, email or reference" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="status">Status</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">All statuses</option>
+                    @foreach (var item in statuses)
+                    {
+                        <option value="@item" selected="@(item == status)">@item</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="causeId">Cause</label>
+                <select class="form-select" id="causeId" name="causeId">
+                    <option value="">All causes</option>
+                    @foreach (var cause in causes)
+                    {
+                        <option value="@cause.Id" selected="@(causeId == cause.Id)">@cause.Title</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button class="btn btn-brand flex-grow-1" type="submit">Filter</button>
+                <a class="btn btn-outline-brand" asp-action="Index">Reset</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="panel">
+    <div class="table-responsive">
+        <table class="table table-ga align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Donor</th>
+                    <th scope="col">Cause</th>
+                    <th scope="col">Reference</th>
+                    <th scope="col" class="text-end">Amount</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var donation in Model)
+                {
+                    <tr>
+                        <td class="small">@donation.CreatedAt.ToLocalTime().ToString("d MMM yyyy")</td>
+                        <td>
+                            <div class="small fw-semibold">@donation.DonorName</div>
+                            <div class="small text-muted">@donation.DonorEmail</div>
+                        </td>
+                        <td class="small">@donation.Cause.Title</td>
+                        <td class="small"><code>@donation.Reference</code></td>
+                        <td class="text-end small">$@donation.Amount.ToString("N2")</td>
+                        <td><span class="pill">@donation.Status</span></td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-brand" asp-action="Details" asp-route-id="@donation.Id">View</a></td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-muted">No donations match these filters.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_Pagination" model="Model" />

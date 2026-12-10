@@ -1,0 +1,63 @@
+@model Donation
+@{
+    ViewData["Title"] = "Donation details";
+}
+
+<section class="section">
+    <div class="container" style="max-width:760px">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a asp-action="History">My donations</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.Reference</li>
+            </ol>
+        </nav>
+
+        <h1>Donation details</h1>
+
+        <div class="receipt-box mt-4">
+            <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+                <div>
+                    <div class="small text-muted">Reference</div>
+                    <div class="fw-semibold">@Model.Reference</div>
+                </div>
+                <div class="text-end">
+                    <div class="small text-muted">Amount</div>
+                    <div class="h4 mb-0">$@Model.Amount.ToString("N2")</div>
+                </div>
+            </div>
+            <dl class="row small mb-0">
+                <dt class="col-5">Status</dt><dd class="col-7"><span class="pill">@Model.Status</span></dd>
+                <dt class="col-5">Cause</dt><dd class="col-7">@Model.Cause.Title</dd>
+                <dt class="col-5">Donor</dt><dd class="col-7">@Model.DonorName</dd>
+                <dt class="col-5">Email</dt><dd class="col-7">@Model.DonorEmail</dd>
+                <dt class="col-5">Anonymous</dt><dd class="col-7">@(Model.IsAnonymous ? "Yes" : "No")</dd>
+                <dt class="col-5">Created</dt><dd class="col-7">@Model.CreatedAt.ToLocalTime().ToString("f")</dd>
+                @if (Model.UpdatedAt is not null)
+                {
+                    <dt class="col-5">Last updated</dt><dd class="col-7">@Model.UpdatedAt.Value.ToLocalTime().ToString("f")</dd>
+                }
+                @if (Model.Transaction is not null)
+                {
+                    <dt class="col-5">Gateway reference</dt><dd class="col-7">@Model.Transaction.ProviderReference</dd>
+                    <dt class="col-5">Payment method</dt><dd class="col-7">@Model.Transaction.PaymentMethod</dd>
+                    @if (!string.IsNullOrEmpty(Model.Transaction.FailureReason))
+                    {
+                        <dt class="col-5">Failure reason</dt><dd class="col-7">@Model.Transaction.FailureReason</dd>
+                    }
+                }
+                @if (!string.IsNullOrEmpty(Model.Message))
+                {
+                    <dt class="col-5">Message</dt><dd class="col-7">@Model.Message</dd>
+                }
+            </dl>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <a class="btn btn-outline-brand" asp-action="History">Back to my donations</a>
+            @if (Model.Status == DonationStatuses.Pending && !User.IsInRole(Roles.Admin))
+            {
+                <a class="btn btn-brand" asp-action="Pay" asp-route-id="@Model.Id" asp-route-reference="@Model.Reference">Complete payment</a>
+            }
+        </div>
+    </div>
+</section>

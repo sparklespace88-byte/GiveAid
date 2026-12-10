@@ -1,0 +1,79 @@
+@model PagedList<Ngo>
+@{
+    ViewData["Title"] = "Manage NGOs";
+    var search = ViewBag.Search as string;
+    var status = ViewBag.Status as string;
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <p class="text-muted mb-0">@Model.TotalCount partner organisation@(Model.TotalCount == 1 ? "" : "s").</p>
+    <a class="btn btn-brand" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>New NGO</a>
+</div>
+
+<form method="get" class="panel mb-3">
+    <div class="panel-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label" for="search">Search</label>
+                <input class="form-control" id="search" name="search" value="@search" placeholder="Name or description" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="status">Status</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">All</option>
+                    <option value="active" selected="@(status == "active")">Active</option>
+                    <option value="inactive" selected="@(status == "inactive")">Inactive</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-brand flex-grow-1" type="submit">Filter</button>
+                <a class="btn btn-outline-brand" asp-action="Index">Reset</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="panel">
+    <div class="table-responsive">
+        <table class="table table-ga align-middle mb-0">
+            <thead>
+                <tr><th scope="col">Organisation</th><th scope="col">Contact</th><th scope="col">Programmes</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var ngo in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold small">@ngo.Name</div>
+                            <div class="small text-muted">@(ngo.Address ?? "No address")</div>
+                        </td>
+                        <td class="small">
+                            <div>@(ngo.Email ?? "—")</div>
+                            <div class="text-muted">@(ngo.Phone ?? "")</div>
+                        </td>
+                        <td class="small">@ngo.Programmes.Count</td>
+                        <td><span class="pill">@(ngo.IsActive ? "Active" : "Inactive")</span></td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-brand" asp-action="Details" asp-route-id="@ngo.Id">View</a>
+                            <a class="btn btn-sm btn-outline-brand" asp-action="Edit" asp-route-id="@ngo.Id">Edit</a>
+                            <form asp-action="ToggleActive" asp-route-id="@ngo.Id" method="post" class="d-inline"
+                                  data-confirm="@(ngo.IsActive ? "Deactivate this NGO? It will be hidden from the public site." : "Activate this NGO?")">
+                                <button class="btn btn-sm btn-outline-brand" type="submit">@(ngo.IsActive ? "Deactivate" : "Activate")</button>
+                            </form>
+                            <form asp-action="Delete" asp-route-id="@ngo.Id" method="post" class="d-inline"
+                                  data-confirm="Permanently delete this NGO? This cannot be undone. NGOs linked to programmes cannot be deleted.">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="5" class="text-muted">No NGOs match these filters.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_Pagination" model="Model" />
